@@ -16,6 +16,7 @@ SQL files are numbered in the order they were made. Run them in **Supabase → S
 | `011_admin_stats.sql` | Daily visitors and AI usage for the admin page |
 | `012_special_days.sql` | A pet's birthday and passing day (month-day, optional) |
 | `013_media.sql` | Paid memory corner (10 photos + a clip) and 3 photos in the frame |
+| `014_diary.sql` | The owner's diary, and thanking guestbook messages |
 
 **Existing database:** run only the numbered files after the last one you ran.
 Every file is safe to run more than once.

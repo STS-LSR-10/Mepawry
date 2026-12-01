@@ -65,7 +65,7 @@ export function Translatable({ text, className, quote = false, light = false, so
   /** the button on a dark background */
   light?: boolean
   /** where the text is saved, so the server can translate it (without it: Chrome's translator or Google Translate) */
-  source?: { kind: 'epitaph' | 'guestbook' | 'post' | 'comment'; id: string }
+  source?: { kind: 'epitaph' | 'guestbook' | 'post' | 'comment' | 'diary'; id: string }
 }) {
   const { lang } = useLang()
   const t = useT()

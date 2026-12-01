@@ -7,6 +7,7 @@ import { TributeToolbar } from '@/components/shrine/TributeToolbar'
 import { GiftPicker, GiftShelf } from '@/components/shrine/GiftPicker'
 import { VipUpgrade } from '@/components/shrine/VipUpgrade'
 import { AlbumViewer, CornerAlbum, MediaManager, PortraitPager, portraitsOf } from '@/components/shrine/ShrineMedia'
+import { DiarySheet, KeepsakeMaker, SharePanel } from '@/components/shrine/ShrinePanels'
 import type { LeftGift } from '@/lib/gifts'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
@@ -16,11 +17,8 @@ import Link from 'next/link'
 import { timeAgo } from '@/lib/utils'
 import { k } from '@/lib/tkey'
 import { useT } from '@/lib/i18n'
-import type { Pet, GuestbookEntry } from '@/types'
+import type { DiaryEntry, Pet, GuestbookEntry } from '@/types'
 import { Translatable } from '@/components/ui/Translatable'
-
-// shortcut: the keepsake shop has no real checkout yet, so its buttons stay hidden; set true once Stripe orders work.
-const SHOP_OPEN = false
 
 // WebGL only runs in the browser
 const ShrineCabinet = dynamic(() => import('@/components/3d/ShrineCabinetArched'), {
@@ -73,7 +71,9 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
   const [messages, setMessages] = useState<GuestbookEntry[]>([])
   const [newMsg, setNewMsg] = useState('')
   const [visitorName, setVisitorName] = useState('')
-  const [shareSuccess, setShareSuccess] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
+  const [diaryOpen, setDiaryOpen] = useState(false)
+  const [diary, setDiary] = useState<DiaryEntry[]>([])
   // back from Stripe (?paid=…): say thanks, then reload once the payment webhook has had a moment to apply it
   const [paid, setPaid] = useState(false)
   useEffect(() => {
@@ -83,20 +83,25 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
     return () => clearTimeout(id)
   }, [])
 
-  // Keepsake checkout state
-  const [selectedProduct, setSelectedProduct] = useState<'acrylic_plaque' | 'keychain' | 'canvas_print'>('acrylic_plaque')
-  const [inscription, setInscription] = useState(`In loving memory of ${pet.name}`)
-  const [orderSubmitted, setOrderSubmitted] = useState(false)
-
   // Guestbook is saved on the server; load it once the shrine opens
   useEffect(() => {
     fetch(`/api/guestbook?petId=${encodeURIComponent(pet.id)}`).then(r => r.json()).then(d => setMessages(d.entries ?? [])).catch(() => {})
+    fetch(`/api/diary?petId=${encodeURIComponent(pet.id)}`).then(r => r.json()).then(d => setDiary(d.entries ?? [])).catch(() => {})
     fetch(`/api/gifts?petId=${encodeURIComponent(pet.id)}`).then(r => r.json()).then(d => { setGifts(d.gifts ?? []); setGiftTotal(d.total ?? d.gifts?.length ?? 0) }).catch(() => {})
     setVisitorName(n => n || getVisitor().name)
   }, [pet.id])
   useEffect(() => {
     if (profile) setVisitorName(profile.display_name)
   }, [profile])
+
+  /** The owner thanks a message (or takes it back); shown straight away, undone if it doesn't save */
+  const thank = async (msg: GuestbookEntry) => {
+    const thanked = !msg.thanked
+    const set = (v: boolean) => setMessages(list => list.map(m => (m.id === msg.id ? { ...m, thanked: v } : m)))
+    set(thanked)
+    const r = await fetch('/api/guestbook', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ petId: pet.id, id: msg.id, thanked }) }).catch(() => null)
+    if (!r?.ok) set(!thanked)
+  }
 
   const handleSignGuestbook = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -154,25 +159,6 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
     }
   }
 
-  const handleShare = async () => {
-    if (typeof navigator !== 'undefined' && navigator.share) {
-      try {
-        await navigator.share({
-          title: `${pet.name}'s Memorial — Mepawry`,
-          text: `Light a candle in memory of ${pet.name}`,
-          url: window.location.href,
-        })
-        return
-      } catch (err) {
-        // Fallback to clipboard
-      }
-    }
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      await navigator.clipboard.writeText(window.location.href)
-      setShareSuccess(true)
-      setTimeout(() => setShareSuccess(false), 2500)
-    }
-  }
 
   return (
     <>
@@ -212,11 +198,6 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
             {t('Thank you. Payment received — it will appear on the shrine in a moment.')}
           </div>
         )}
-        {shareSuccess && (
-          <div className="bg-[#27AE60] text-white text-xs px-4 py-1.5 rounded-full shadow-lg animate-fade-in">
-            {t('Link copied to clipboard! 📋')}
-          </div>
-        )}
         {!barOpen ? (
           <button onClick={() => foldBar(true)} aria-label={t('Show the buttons')} className="glass flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2.5 text-lg text-[#FAF7F2] shadow-2xl">
             <span aria-hidden>🕯️🌸🎁</span><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 15l6-6 6 6" /></svg>
@@ -229,11 +210,13 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
             flowerCount={flowers}
             giftCount={giftTotal}
             guestbookCount={messages.length}
+            diaryCount={diary.length}
             litToday={litToday}
             onGuestbook={() => setGuestbookOpen(true)}
-            onKeepsake={SHOP_OPEN ? () => setKeepsakeOpen(true) : undefined}
+            onDiary={() => setDiaryOpen(true)}
+            onKeepsake={() => setKeepsakeOpen(true)}
             onGift={() => setGiftOpen(true)}
-            onShare={handleShare}
+            onShare={() => setShareOpen(true)}
             onTribute={leaveTribute}
           />
         </div>
@@ -268,6 +251,13 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
               <label htmlFor="guestbook-msg" className="block text-xs font-semibold text-[#2A1E17] mb-1">
                 {t('A few kind words')}
               </label>
+              {/* a memory to start from: tapping one starts the message with it */}
+              <div className="mb-2 flex flex-wrap gap-1.5">
+                {[['🐾', k('The day we met')], ['😄', k('A funny habit')], ['🛋️', k('Their favourite spot')], ['🤍', k('What I miss most')]].map(([e, q]) => (
+                  <button key={q} type="button" onClick={() => setNewMsg(m => (m.trim() ? m : `${e} ${t(q)}: `))}
+                    className="rounded-full border border-[#E8DFD6] bg-white px-2.5 py-1 text-xs text-[#5C5046] hover:border-[#D9823B]">{e} {t(q)}</button>
+                ))}
+              </div>
               <textarea
                 id="guestbook-msg"
                 rows={3}
@@ -284,16 +274,6 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
             </Button>
           </form>
 
-          {/* Upsell: Golden Lantern Banner */}
-          {SHOP_OPEN && <div className="bg-gradient-to-r from-[#FAF7F2] to-[#FEF9E7] p-3.5 rounded-2xl border border-[#C9A227]/40 flex items-center justify-between gap-3">
-            <div className="text-xs">
-              <span className="font-semibold text-[#2A1E17] block">🏮 {t('Golden Lantern')}</span>
-              <span className="text-[#8E8278]">{t('Keep their light glowing on the wall forever')}</span>
-            </div>
-            <Button size="sm" variant="secondary" onClick={() => setKeepsakeOpen(true)} className="whitespace-nowrap text-xs">
-              {t('฿{n} one-time', { n: 149 })}
-            </Button>
-          </div>}
 
           {/* Messages Feed */}
           <div className="space-y-3">
@@ -317,6 +297,12 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
                     <span className="text-[#8E8278]">{timeAgo(msg.created_at, t)}</span>
                   </div>
                   <Translatable text={msg.message} source={{ kind: 'guestbook', id: msg.id }} className="text-sm text-[#5C5046] leading-relaxed pt-1" />
+                  {isOwner ? (
+                    <button onClick={() => thank(msg)} aria-pressed={!!msg.thanked}
+                      className={`mt-1 rounded-full px-2.5 py-1 text-xs font-semibold ${msg.thanked ? 'bg-[#FDECEA] text-[#C2575E]' : 'bg-[#F4EBDD] text-[#5C5046] hover:bg-[#FDECEA]'}`}>
+                      {msg.thanked ? `❤️ ${t('Thanked')}` : `🤍 ${t('Thank')}`}
+                    </button>
+                  ) : msg.thanked && <p className="mt-1 text-xs font-semibold text-[#C2575E]">❤️ {t('Thanked by the family')}</p>}
                 </div>
               ))
             )}
@@ -324,93 +310,9 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
         </div>
       </Modal>
 
-      {/* S06: Keepsakes Shop Modal */}
-      <Modal
-        open={keepsakeOpen}
-        onClose={() => {
-          setKeepsakeOpen(false)
-          setOrderSubmitted(false)
-        }}
-        title={t('Custom keepsake for {name}', { name: pet.name })}
-      >
-        {orderSubmitted ? (
-          <div className="text-center py-6 space-y-3">
-            <div className="text-5xl">🎁</div>
-            <h3 className="font-serif text-xl font-bold text-[#2A1E17]">{t('Order placed!')}</h3>
-            <p className="text-sm text-[#5C5046]">
-              {t('Thank you for ordering this memorial tribute for {name}. We will prepare your keepsake with care.', { name: pet.name })}
-            </p>
-            <Button onClick={() => setKeepsakeOpen(false)} size="md" className="w-full mt-4">
-              {t('Close')}
-            </Button>
-          </div>
-        ) : (
-          <div className="space-y-5">
-            <p className="text-xs text-[#8E8278] -mt-2">
-              {t('Physical keepsakes crafted from high-grade materials to honor your companion forever.')}
-            </p>
-
-            {/* Product Choices */}
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { id: 'acrylic_plaque', name: k('Acrylic Plaque'), price: '฿990 (~$28)', icon: '🖼️' },
-                { id: 'keychain', name: k('Medallion Keychain'), price: '฿650 (~$18)', icon: '🔑' },
-                { id: 'canvas_print', name: k('Canvas Frame'), price: '฿1,250 (~$35)', icon: '🎨' },
-              ].map(p => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setSelectedProduct(p.id as any)}
-                  className={`p-3 rounded-2xl border text-left flex flex-col justify-between transition-all ${
-                    selectedProduct === p.id
-                      ? 'border-[#D9823B] bg-[#FDF0E5] shadow-sm'
-                      : 'border-[#E8DFD6] bg-[#FAF7F2] hover:border-[#D9823B]/50'
-                  }`}
-                >
-                  <span className="text-2xl mb-1">{p.icon}</span>
-                  <div>
-                    <span className="text-xs font-bold text-[#2A1E17] block leading-tight">{t(p.name)}</span>
-                    <span className="text-[10px] text-[#C67129] font-medium">{p.price}</span>
-                  </div>
-                </button>
-              ))}
-            </div>
-
-            {/* Inscription text */}
-            <div>
-              <label htmlFor="keepsake-inscription" className="block text-xs font-semibold text-[#2A1E17] mb-1">
-                {t('Custom inscription')}
-              </label>
-              <input
-                id="keepsake-inscription"
-                type="text"
-                maxLength={60}
-                value={inscription}
-                onChange={e => setInscription(e.target.value)}
-                className="w-full text-sm px-3 py-2 rounded-xl border border-[#D4C9BF] bg-white text-[#2A1E17] focus:outline-none focus:ring-2 focus:ring-[#D9823B]"
-              />
-            </div>
-
-            {/* Gift wrap option */}
-            <label className="flex items-center gap-2 text-xs text-[#5C5046] cursor-pointer">
-              <input type="checkbox" className="rounded text-[#D9823B] focus:ring-[#D9823B]" />
-              <span>{t('Add a memorial gift box and condolence card (+฿{n})', { n: 120 })}</span>
-            </label>
-
-            {/* Mock Checkout CTA */}
-            <Button
-              onClick={() => setOrderSubmitted(true)}
-              size="lg"
-              className="w-full shadow-md"
-            >
-              🔒 {t('Checkout with Stripe')}
-            </Button>
-            <p className="text-[10px] text-center text-[#8E8278]">
-              {t('Supports credit/debit cards, Apple Pay, Google Pay and PayPal')}
-            </p>
-          </div>
-        )}
-      </Modal>
+      <DiarySheet pet={pet} isOwner={isOwner} open={diaryOpen} onClose={() => setDiaryOpen(false)} entries={diary} onEntries={setDiary} />
+      <SharePanel pet={pet} open={shareOpen} onClose={() => setShareOpen(false)} onKeepsake={() => setKeepsakeOpen(true)} />
+      <KeepsakeMaker pet={pet} open={keepsakeOpen} onClose={() => setKeepsakeOpen(false)} />
     </>
   )
 }

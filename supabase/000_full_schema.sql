@@ -359,3 +359,18 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('pet-media', 'pet-media', true, 15000000, array['video/mp4', 'video/quicktime', 'video/webm'])
 on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
+-- 014: diary and guestbook thank-yous
+create table if not exists diary_entries (
+  id uuid primary key default gen_random_uuid(),
+  pet_id uuid not null references pets on delete cascade,
+  body text not null check (char_length(body) between 1 and 4000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists diary_pet_idx on diary_entries (pet_id, created_at desc);
+alter table diary_entries enable row level security;
+revoke all on diary_entries from anon, authenticated;
+grant all on diary_entries to service_role;
+
+alter table guestbook add column if not exists thanked boolean not null default false;
+

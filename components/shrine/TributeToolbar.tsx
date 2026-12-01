@@ -10,9 +10,11 @@ interface TributeToolbarProps {
   flowerCount: number
   giftCount: number
   guestbookCount: number
+  diaryCount: number
   /** This visitor already lit today's candle (one a day, new one after midnight). */
   litToday: boolean
   onGuestbook: () => void
+  onDiary: () => void
   /** Leave out to hide the keepsake button. */
   onKeepsake?: () => void
   onGift: () => void
@@ -25,8 +27,10 @@ export function TributeToolbar({
   flowerCount: flowers,
   giftCount,
   guestbookCount,
+  diaryCount,
   litToday,
   onGuestbook,
+  onDiary,
   onKeepsake,
   onGift,
   onShare,
@@ -50,7 +54,7 @@ export function TributeToolbar({
     <div
       role="toolbar"
       aria-label={t('Shrine actions')}
-      className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none"
+      className="flex items-stretch gap-1 overflow-x-auto px-1 pt-3 scrollbar-none [mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-24px),transparent)]"
     >
       {/* Candle */}
       <TributeButton
@@ -82,6 +86,15 @@ export function TributeToolbar({
         aria-label={t('Leave a gift. {n} gifts left', { n: giftCount })}
       />
 
+      {/* Diary: the owner's letters */}
+      <TributeButton
+        emoji="📔"
+        label="Diary"
+        count={diaryCount || undefined}
+        onClick={onDiary}
+        aria-label={t('Diary')}
+      />
+
       {/* Guestbook */}
       <TributeButton
         emoji="📖"
@@ -104,8 +117,7 @@ export function TributeToolbar({
         emoji="🖼️"
         label="Keepsake"
         onClick={onKeepsake}
-        aria-label={t('Order a keepsake')}
-        highlight
+        aria-label={t('Keepsake')}
       />}
     </div>
   )
@@ -123,29 +135,24 @@ interface TributeButtonProps {
 }
 
 function TributeButton({ emoji, label, count, active, glow, highlight, onClick, 'aria-label': ariaLabel }: TributeButtonProps) {
+  const t = useT()
   return (
     <button
       onClick={onClick}
       className={cn(
-        'flex-shrink-0 flex flex-col items-center gap-0.5 px-3 py-2 rounded-2xl border transition-all duration-150',
-        'hover:scale-105 active:scale-95',
-        highlight
-          ? 'bg-[#FDF0E5] border-[#D9823B] text-[#C67129]'
-          : 'glass border-white/20 text-[#FAF7F2]',
-        active && 'bg-[#D9823B]/20 border-[#D9823B]',
-        glow && 'shadow-[0_0_20px_rgba(217,130,59,0.4)]',
+        'relative flex min-w-[4.75rem] flex-shrink-0 flex-col items-center gap-1 rounded-2xl border px-2 pb-1.5 pt-2 transition-all duration-150',
+        'hover:bg-white/10 active:scale-95',
+        highlight ? 'border-[#D9823B] bg-[#FDF0E5] text-[#C67129]' : 'border-transparent text-[#FAF7F2]',
+        active && 'border-[#D9823B]/70 bg-[#D9823B]/15',
+        glow && 'shadow-[0_0_20px_rgba(217,130,59,0.35)]',
       )}
-      aria-label={ariaLabel ?? label}
+      aria-label={ariaLabel ?? t(label)}
       aria-pressed={active}
     >
-      <span
-        className={cn('text-xl leading-none', glow && 'candle-flame')}
-        aria-hidden
-      >
-        {emoji}
-      </span>
-      {count !== undefined && (
-        <span className={cn('text-xs font-medium tabular-nums', active ? 'text-[#D9823B]' : '')}>
+      <span className={cn('text-[1.9rem] leading-none', glow && 'candle-flame')} aria-hidden>{emoji}</span>
+      <span className="whitespace-nowrap text-xs font-semibold">{t(label)}</span>
+      {count !== undefined && count > 0 && (
+        <span aria-hidden className="absolute -top-2 left-1/2 ml-1 min-w-[1.6rem] rounded-full bg-[#D9823B] px-1.5 py-0.5 text-center text-[11px] font-bold leading-none text-white shadow-md tabular-nums">
           {formatCount(count)}
         </span>
       )}

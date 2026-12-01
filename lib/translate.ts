@@ -11,7 +11,7 @@ import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { db, must } from '@/lib/data'
 import { guessLang, SCRIPT } from '@/lib/langDetect'
 
-export const KINDS = { epitaph: ['pets', 'epitaph'], guestbook: ['guestbook', 'message'], post: ['posts', 'body'], comment: ['post_comments', 'body'] } as const
+export const KINDS = { epitaph: ['pets', 'epitaph'], guestbook: ['guestbook', 'message'], post: ['posts', 'body'], comment: ['post_comments', 'body'], diary: ['diary_entries', 'body'] } as const
 export type Kind = keyof typeof KINDS
 const MAX = 2000 // characters: longer texts aren't translated here (the button falls back to Google Translate)
 

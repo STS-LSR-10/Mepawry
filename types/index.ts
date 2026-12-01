@@ -74,6 +74,17 @@ export interface GuestbookEntry {
   message: string
   is_hidden: boolean
   created_at: string
+  /** the owner thanked them for it */
+  thanked?: boolean
+}
+
+/** A letter in the owner's diary for their pet */
+export interface DiaryEntry {
+  id: string
+  pet_id: string
+  body: string
+  created_at: string
+  updated_at: string
 }
 
 export interface Visitor {
