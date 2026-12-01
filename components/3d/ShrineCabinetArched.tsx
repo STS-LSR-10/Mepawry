@@ -15,7 +15,7 @@ import { Color, ExtrudeGeometry, MeshPhysicalMaterial, MeshStandardMaterial, Sha
 import { glowTexture, moonTexture, nameplateTexture, petTexture, plaqueTexture } from './textures'
 import { microMap } from './look'
 import { useContextLossRecovery, useQuality } from './quality'
-import { giftById } from '@/lib/gifts'
+import { giftById, shelfLayout } from '@/lib/gifts'
 import { DEFAULT_BACKDROP, frameById, type FrameStyle } from '@/lib/decor'
 import { DEFAULT_FRAME_TILE, FRAME_TILE, framePatternTexture } from './frameTextures'
 import { backdropTexture } from './backdrops'
@@ -42,7 +42,9 @@ function dimsFor(vip: boolean) {
   const OPEN = { half: W / 2 - 0.18, rise: vip ? 0.42 : 0.34, bottom: -H / 2 + 0.1 } // the opening (and so the inside)
   return {
     W, H, DP, OUT, OPEN, SPRING: H / 2 - 0.17, FLOOR: OPEN.bottom, BACK: -DP / 2 + 0.05,
-    SHELF_Y: vip ? [0.62, 0.12, -0.38] : [0.38, -0.18], SHELF_X: vip ? 1.07 : 0.78, SHELF_W: vip ? 0.6 : 0.5, GIFT_DX: vip ? 0.2 : 0.15,
+    SHELF_Y: vip ? [0.62, 0.12, -0.38] : [0.38, -0.18], SHELF_X: vip ? 1.07 : 0.78, SHELF_W: vip ? 0.6 : 0.5, // gifts per shelf, spacing and size: free ones 3 to a shelf; bought ones 2, big enough to nearly reach the shelf above
+    FREE_GIFT: { dx: [0, -1, 1].map(i => i * (vip ? 0.2 : 0.16)), size: vip ? 0.3 : 0.24, gap: vip ? 0.2 : 0.16 },
+    PAID_GIFT: { dx: [-1, 1].map(i => i * (vip ? 0.16 : 0.13)), size: vip ? 0.44 : 0.38, gap: vip ? 0.32 : 0.26 },
     PORTRAIT: vip ? 1.5 : 1, PORTRAIT_Y: vip ? 0.18 : 0.16, ITEM_X: vip ? 0.8 : 0.6,
     DOOR_HALF: OPEN.half + 0.1, // each door: hinged halfway across the side frame, so it covers it and opens wide of the opening
   }
@@ -208,8 +210,13 @@ function Cabinet({ d, pet, candlesToday, flowers, gifts, low }: { d: Dims; pet: 
     })
   }, [low, flowers, gifts.length])
 
-  // 3 to a shelf, filling each shelf (middle, left, right) before the next: top shelves first, left and right in turn
-  const giftSpots: V3[] = SHELF_Y.flatMap(y => [-1, 1].flatMap(s => [0, -d.GIFT_DX, d.GIFT_DX].map(dx => [s * SHELF_X + dx, y + 0.02 + 0.11, BACK + 0.2] as V3)))
+  // free gifts on the left; bought ones on the right (or more free ones, while nothing's been bought)
+  const layout = shelfLayout(gifts, SHELF_Y.length)
+  const shelved = ([[-1, layout.left, d.FREE_GIFT], [1, layout.right, layout.rightPaid ? d.PAID_GIFT : d.FREE_GIFT]] as const).flatMap(([s, kinds, { dx, size, gap }]) => {
+    const fit = Math.min(1, (gap * 0.88) / size) // a wide gift shrinks to leave about a tenth of the spacing free between neighbours
+    const spots = SHELF_Y.flatMap(y => dx.map(x => [s * SHELF_X + x, y + 0.02 + size * 0.48, BACK + 0.2] as V3))
+    return kinds.map(([id, n], i) => ({ id, n, size, fit, at: spots[i] }))
+  })
 
   return (
     <group ref={root} position={[0, -0.05, 0]}>
@@ -267,9 +274,9 @@ function Cabinet({ d, pet, candlesToday, flowers, gifts, low }: { d: Dims; pet: 
           <mesh position={[0, 0, 0.212]} material={look.trim}><boxGeometry args={[d.SHELF_W, 0.012, 0.006]} /></mesh>
         </group>
       )))}
-      {/* one of each kind of gift, newest kinds first, with how many were left */}
-      {[...gifts.reduce((m, id) => m.set(id, (m.get(id) ?? 0) + 1), new Map<string, number>())].slice(0, giftSpots.length).map(([id, n], i) =>
-        <GiftSprite key={`${i}${id}${n}`} emoji={giftById(id)?.emoji ?? '🎁'} img={giftById(id)?.img} at={giftSpots[i]} count={n} />)}
+      {/* one of each kind, with how many were left: free on the left, bought on the right */}
+      {shelved.map(({ id, n, size, fit, at }) =>
+        <GiftSprite key={`${id}${n}`} emoji={giftById(id)?.emoji ?? '🎁'} img={giftById(id)?.img} at={at} count={n} size={size} fit={fit} />)}
       <FlowerVase at={[-d.ITEM_X, FLOOR + 0.024, 0.02]} stems={5 + Math.min(flowers, 7)} />
       <PillarCandle at={[d.ITEM_X, FLOOR + 0.024, 0.02]} today={candlesToday} glow={glow} m={m} low={low} />
       <group position={[0, FLOOR + 0.024, 0.1]}>

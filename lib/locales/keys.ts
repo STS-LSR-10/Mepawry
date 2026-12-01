@@ -778,4 +778,5 @@ export const KEYS = [
   "Thanked",
   "Thank",
   "Thanked by the family",
+  "The shelves are full. This gift will take the place of the oldest one.",
 ] as const

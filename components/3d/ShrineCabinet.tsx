@@ -324,34 +324,49 @@ function GiftDecor({ gifts }: { gifts: string[] }) {
   return <>{shown.map((id, i) => <GiftSprite key={`${i}${id}`} emoji={giftById(id)?.emoji ?? '🎁'} img={giftById(id)?.img} at={GIFT_SPOTS[i]} />)}</>
 }
 /** A gift on a shelf; `count` above 1 adds a small ×N tag (several of the same gift share one spot). */
-export function GiftSprite({ emoji, img, at, count = 1 }: { emoji: string; img?: string; at: V3; count?: number }) {
+export function GiftSprite({ emoji, img, at, count = 1, size = 0.22, fit = 1 }: { emoji: string; img?: string; at: V3; count?: number; size?: number; fit?: number }) {
   const map = useTex(() => {
     const c = document.createElement('canvas')
     c.width = c.height = 128
     const g = c.getContext('2d')!
-    g.font = '104px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'
-    g.textAlign = 'center'
-    g.textBaseline = 'middle'
-    const tag = () => {
-      if (count < 2) return
-      const label = `×${count > 99 ? '99+' : count}`
-      g.font = '700 36px system-ui, sans-serif'
-      const w = Math.min(124, g.measureText(label).width + 26)
-      g.fillStyle = 'rgba(42,28,18,.88)'; g.beginPath(); g.roundRect(64 - w / 2, 84, w, 42, 21); g.fill()
-      g.fillStyle = '#FFF3DE'; g.fillText(label, 64, 106)
-    }
-    if (!img) { if (count > 1) g.font = '88px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.fillText(emoji, 64, count > 1 ? 50 : 70); tag() }
     const t = new CanvasTexture(c)
     t.colorSpace = SRGBColorSpace
+    // draw the gift on a scratch canvas, then scale its visible part to stand on the bottom edge, no wider than `fit` of the sprite
+    const place = (draw: (s: CanvasRenderingContext2D) => void) => {
+      const sc = document.createElement('canvas')
+      sc.width = sc.height = 128
+      const s = sc.getContext('2d', { willReadFrequently: true })!
+      draw(s)
+      const px = s.getImageData(0, 0, 128, 128).data
+      let x0 = 128, y0 = 128, x1 = -1, y1 = -1
+      for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) if (px[(y * 128 + x) * 4 + 3] > 24) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
+      if (x1 < 0) return
+      const w = x1 - x0 + 1, h = y1 - y0 + 1, bottom = count > 1 ? 84 : 126
+      const k = Math.min(128 * fit / w, bottom / h)
+      g.drawImage(sc, x0, y0, w, h, 64 - (w * k) / 2, bottom - h * k, w * k, h * k)
+      if (count > 1) {
+        const label = `×${count > 99 ? '99+' : count}`
+        g.font = '700 36px system-ui, sans-serif'
+        g.textAlign = 'center'; g.textBaseline = 'middle'
+        const tw = Math.min(124, g.measureText(label).width + 26)
+        g.fillStyle = 'rgba(42,28,18,.88)'; g.beginPath(); g.roundRect(64 - tw / 2, 84, tw, 42, 21); g.fill()
+        g.fillStyle = '#FFF3DE'; g.fillText(label, 64, 106)
+      }
+      t.needsUpdate = true
+    }
     if (img) { // a picture: draw it in once it has loaded
       const pic = new Image()
-      pic.onload = () => { if (count > 1) g.drawImage(pic, 20, 0, 88, 88); else g.drawImage(pic, 8, 8, 112, 112); tag(); t.needsUpdate = true }
+      pic.onload = () => place(s => s.drawImage(pic, 0, 0, 128, 128))
       pic.src = img
-    }
+    } else place(s => {
+      s.font = '104px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'
+      s.textAlign = 'center'; s.textBaseline = 'middle'
+      s.fillText(emoji, 64, 68)
+    })
     return t
-  }, [emoji, img, count])
+  }, [emoji, img, count, fit])
   return (
-    <sprite position={at} scale={[0.22, 0.22, 1]}>
+    <sprite position={at} scale={[size, size, 1]}>
       <spriteMaterial map={map} transparent alphaTest={0.1} />
     </sprite>
   )

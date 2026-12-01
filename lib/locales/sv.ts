@@ -776,5 +776,6 @@ const t: string[] = [
   "Tackad",
   "Tacka",
   "Familjen tackar dig",
+  "Hyllorna är fulla. Den här gåvan tar platsen för den äldsta.",
 ]
 export default t

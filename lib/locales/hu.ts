@@ -776,5 +776,6 @@ const t: string[] = [
   "Megköszönve",
   "Köszönöm",
   "A család köszöni",
+  "A polcok megteltek. Ez az ajándék a legrégebbi helyére kerül.",
 ]
 export default t

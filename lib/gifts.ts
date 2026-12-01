@@ -97,3 +97,21 @@ export interface LeftGift {
   visitor_name: string
   created_at: string
 }
+
+/** Shelves on each side of a shrine's cabinet. */
+export const shelvesFor = (vip: boolean) => (vip ? 3 : 2)
+
+/** Which gift kinds stand on a shrine's shelves, newest kinds first, with how many of each were left.
+ * Free gifts go 3 to a shelf on the left; bought ones 2 to a shelf on the right. With nothing bought, free gifts fill the right too. */
+export function shelfLayout(items: string[], shelves: number) {
+  const kinds = [...items.reduce((m, id) => m.set(id, (m.get(id) ?? 0) + 1), new Map<string, number>())]
+  const paid = kinds.filter(([id]) => giftById(id)?.price), free = kinds.filter(([id]) => !giftById(id)?.price)
+  const rightPaid = paid.length > 0
+  return {
+    left: free.slice(0, shelves * 3),
+    right: rightPaid ? paid.slice(0, shelves * 2) : free.slice(shelves * 3, shelves * 6),
+    rightPaid,
+    /** Leaving `id` now would push an older kind off the shelves (a kind already there just counts up). */
+    fullFor: (id: string) => !kinds.some(([k]) => k === id) && (giftById(id)?.price ? paid.length >= shelves * 2 : free.length >= shelves * (rightPaid ? 3 : 6)),
+  }
+}

@@ -776,5 +776,6 @@ const t: string[] = [
   "Imeshukuriwa",
   "Shukuru",
   "Familia inakushukuru",
+  "Rafu zimejaa. Zawadi hii itachukua nafasi ya ile ya zamani zaidi.",
 ]
 export default t

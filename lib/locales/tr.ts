@@ -776,5 +776,6 @@ const t: string[] = [
   "Teşekkür edildi",
   "Teşekkür et",
   "Aile teşekkür ediyor",
+  "Raflar dolu. Bu hediye en eskisinin yerini alacak.",
 ]
 export default t

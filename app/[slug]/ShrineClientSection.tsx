@@ -223,7 +223,7 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
         )}
       </div>
 
-      <GiftPicker open={giftOpen} onClose={() => setGiftOpen(false)} pet={pet} onLeft={g => { setGifts(prev => [g, ...prev]); setGiftTotal(n => n + 1) }} onDecor={setPet} onPreview={setTryDecor} />
+      <GiftPicker open={giftOpen} onClose={() => setGiftOpen(false)} pet={pet} shelf={gifts.map(g => g.item)} onLeft={g => { setGifts(prev => [g, ...prev]); setGiftTotal(n => n + 1) }} onDecor={setPet} onPreview={setTryDecor} />
 
       {/* S05: Guestbook & Tributes Modal */}
       <Modal

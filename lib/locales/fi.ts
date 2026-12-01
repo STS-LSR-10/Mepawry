@@ -776,5 +776,6 @@ const t: string[] = [
   "Kiitetty",
   "Kiitä",
   "Perhe kiittää",
+  "Hyllyt ovat täynnä. Tämä lahja korvaa vanhimman.",
 ]
 export default t

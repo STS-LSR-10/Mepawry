@@ -776,5 +776,6 @@ const t: string[] = [
   "Napasalamatan",
   "Magpasalamat",
   "Nagpapasalamat ang pamilya",
+  "Puno na ang mga istante. Papalitan ng regalong ito ang pinakaluma.",
 ]
 export default t

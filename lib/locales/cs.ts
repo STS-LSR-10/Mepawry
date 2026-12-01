@@ -776,5 +776,6 @@ const t: string[] = [
   "Poděkováno",
   "Poděkovat",
   "Rodina děkuje",
+  "Police jsou plné. Tento dárek nahradí ten nejstarší.",
 ]
 export default t

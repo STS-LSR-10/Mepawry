@@ -776,5 +776,6 @@ const t: string[] = [
   "Đã cảm ơn",
   "Cảm ơn",
   "Gia đình cảm ơn bạn",
+  "Kệ đã đầy. Món quà này sẽ thay chỗ món cũ nhất.",
 ]
 export default t
