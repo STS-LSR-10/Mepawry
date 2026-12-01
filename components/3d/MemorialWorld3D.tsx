@@ -22,7 +22,7 @@ import { useContextLossRecovery, useQuality } from './quality'
 import { Player, type Route } from './Player'
 import { Joystick, type Stick } from './Joystick'
 import { isFree, planRoute, type P } from './walk'
-import { DOME, SPAWN, VIP_CAPACITY, VIP_CENTER, VIP_ENTRY, VIP_SLOTS } from './sanctuary/plan'
+import { DOME, SPAWN, VIP_CAPACITY, VIP_CENTER, VIP_ENTRY } from './sanctuary/plan'
 import { SanctuaryWorld, type TimeOfDay } from './sanctuary/SanctuaryPreview'
 import { GalleryShrines } from './sanctuary/Shrines'
 import type { Pet } from '@/types'
@@ -168,8 +168,9 @@ export default function MemorialWorld3D({ floorId, avatarName, avatarGender, ava
   }, [pets])
   const vip = useMemo(() => ({
     pets: vipPets,
-    onOpen: (k: number) => { const pet = vipPets[k], s = VIP_SLOTS[k]; if (pet) walkTo(s.standAt, () => setNear(pet), s) },
-  }), [vipPets, walkTo])
+    // tapping a shrine opens it straight away (no walking up to it first)
+    onOpen: (k: number) => { const pet = vipPets[k]; if (pet) router.push(`/${pet.slug}`) },
+  }), [vipPets, router])
 
   const time = timeOf(sky)
   // Rim and fill light on the avatars follow the time of day and whether you're indoors
@@ -201,7 +202,7 @@ export default function MemorialWorld3D({ floorId, avatarName, avatarGender, ava
         <Suspense fallback={null}>
           <StatsProbe />
           <SanctuaryWorld time={time} interior={inside} cutaway={inside && !firstPerson /* first person: the glass roof stays on */} low={low} vip={vip} onFloor={p => walkTo(p)}>
-            <GalleryShrines pets={pets} playerPos={pos} onOpen={(pet, slot) => walkTo(slot.standAt, () => setNear(pet), slot)} />
+            <GalleryShrines pets={pets} playerPos={pos} onOpen={pet => router.push(`/${pet.slug}`)} />
             {WEATHER[sky.season] && <Weather {...WEATHER[sky.season]!} count={Math.round(WEATHER[sky.season]!.count / (low ? 3 : 1))} />}
             <Player name={avatarName} gender={avatarGender} look={avatarLook} pos={pos} route={route} onInsideChange={setInside} stick={stick} walkSpeed={walkSpeed} turnSpeed={turnSpeed} firstPerson={firstPerson} />
             <CrowdAvatars list={crowd.list} myPos={pos} radius={low ? 16 : 24} />
@@ -221,7 +222,7 @@ export default function MemorialWorld3D({ floorId, avatarName, avatarGender, ava
         <div className="fixed inset-0 z-30 grid place-items-center bg-[#17131B]/80 text-sm text-[#FAF7F2]/80">{t('Reloading the hall…')}</div>
       )}
 
-      {/* Standing at a shrine: offer to open it */}
+      {/* Walked to a shrine by the guide: offer to open it (a tap on a shrine opens it directly) */}
       {near && (
         <button
           onClick={() => router.push(`/${near.slug}`)}
