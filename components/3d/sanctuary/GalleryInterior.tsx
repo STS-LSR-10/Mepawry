@@ -2,7 +2,7 @@
 // components/3d/sanctuary/GalleryInterior.tsx — Inside a gallery: walls of tall oak memorial cabinets.
 // Each bay holds a cabinet with closed doors below and a grid of separate cubbies above: one pet per cubby, a
 // framed portrait on a white mat with a little nameplate and a candle glowing in front (a few hold an urn, a few
-// are still waiting). Ivy trails from the crown moulding. Fluted pilasters between bays carry a
+// are still waiting). Ivy trails from the crown moulding down the pilasters. Fluted pilasters between bays carry a
 // zone sign and a wall lantern. Brass lanterns hang down the middle of the glass vault; the floor is pale marble
 // with oak inlay strips. Everything repeated is instanced (a few dozen draw calls).
 
@@ -205,12 +205,6 @@ export function GalleryInterior({ r, angles, step, twoSided, m, demo = false }: 
             L.flames.push({ p: at(x + side * (fw / 2 + 0.035), y + 0.09, 0.12), ry, s: [1, 1.6, 1] })
           }
         }
-        // Ivy trailing over the crown
-        const nIvy = 6 + Math.floor(rnd() * 4)
-        for (let k = 0; k < nIvy; k++) {
-          const len = 0.35 + rnd() * 0.9
-          L.ivy.push({ p: at((rnd() - 0.5) * w, CAB_H - len / 2 + 0.12, fz + 0.12 + rnd() * 0.08), ry, s: [0.35 + rnd() * 0.3, len, 1], c: ['#FFFFFF', '#E3EDCF', '#D3E3BC'][Math.floor(rnd() * 3)] })
-        }
       }
     })
 
@@ -220,6 +214,12 @@ export function GalleryInterior({ r, angles, step, twoSided, m, demo = false }: 
         const { ry, at } = wall(a, rr, facing)
         L.pilasters.push({ p: at(0, CAB_H / 2, 0.04), ry, s: [0.32, CAB_H, CAB_D + 0.1] })
         L.capitals.push({ p: at(0, CAB_H - 0.32, 0.08), ry, s: [0.42, 0.14, CAB_D + 0.2] })
+        // Ivy trailing from the crown down the pilaster only (over the cubbies it hid the portraits); short, so it
+        // stays above the zone sign and the lamp
+        for (let k = 0; k < 3; k++) {
+          const len = 0.3 + rnd() * 0.2
+          L.ivy.push({ p: at((k - 1) * 0.08, CAB_H + 0.12 - len / 2, CAB_D / 2 + 0.22 + k * 0.01), ry, s: [0.18 + rnd() * 0.08, len, 1], c: ['#FFFFFF', '#E3EDCF', '#D3E3BC'][Math.floor(rnd() * 3)] })
+        }
         // a lamp on every pilaster, with a pool of its light on the floor below; a zone sign on every third
         L.sconces.push({ p: at(0, 2.05, CAB_D / 2 + 0.16), ry, s: [0.12, 0.2, 0.12] })
         L.sconceGlass.push({ p: at(0, 2.05, CAB_D / 2 + 0.16), ry, s: [0.09, 0.15, 0.09] })
