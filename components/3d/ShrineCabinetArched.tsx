@@ -208,7 +208,8 @@ function Cabinet({ d, pet, candlesToday, flowers, gifts, low }: { d: Dims; pet: 
     })
   }, [low, flowers, gifts.length])
 
-  const giftSpots: V3[] = [0, -d.GIFT_DX, d.GIFT_DX].flatMap(dx => [-1, 1].flatMap(s => SHELF_Y.map(y => [s * SHELF_X + dx, y + 0.02 + 0.11, BACK + 0.2] as V3)))
+  // 3 to a shelf, filling each shelf (middle, left, right) before the next: top shelves first, left and right in turn
+  const giftSpots: V3[] = SHELF_Y.flatMap(y => [-1, 1].flatMap(s => [0, -d.GIFT_DX, d.GIFT_DX].map(dx => [s * SHELF_X + dx, y + 0.02 + 0.11, BACK + 0.2] as V3)))
 
   return (
     <group ref={root} position={[0, -0.05, 0]}>

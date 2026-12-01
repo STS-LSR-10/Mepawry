@@ -317,8 +317,8 @@ export function PillarCandle({ at, today, glow, m, low }: { at: V3; today: numbe
   )
 }
 
-/** Gifts left by visitors, standing on the floating shelves: up to 3 per shelf, newest first, spread across both sides. */
-const GIFT_SPOTS: V3[] = [0, -0.17, 0.17].flatMap(dx => [-1, 1].flatMap(s => SHELF_Y.map(y => [s * 0.82 + dx, y + 0.018 + 0.11, BACK + 0.2] as V3)))
+/** Gifts left by visitors, standing on the floating shelves: 3 per shelf, newest first, each shelf filled before the next. */
+const GIFT_SPOTS: V3[] = SHELF_Y.flatMap(y => [-1, 1].flatMap(s => [0, -0.17, 0.17].map(dx => [s * 0.82 + dx, y + 0.018 + 0.11, BACK + 0.2] as V3)))
 function GiftDecor({ gifts }: { gifts: string[] }) {
   const shown = gifts.slice(0, GIFT_SPOTS.length)
   return <>{shown.map((id, i) => <GiftSprite key={`${i}${id}`} emoji={giftById(id)?.emoji ?? '🎁'} img={giftById(id)?.img} at={GIFT_SPOTS[i]} />)}</>
