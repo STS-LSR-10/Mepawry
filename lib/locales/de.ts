@@ -777,5 +777,18 @@ const t: string[] = [
   "Danken",
   "Die Familie dankt dir",
   "Die Regale sind voll. Dieses Geschenk ersetzt das älteste.",
+  "Eine Blume",
+  "Kirschblüte",
+  "Weiße Rose",
+  "Tulpe",
+  "Sonnenblume",
+  "Ringelblume",
+  "Gänseblümchen",
+  "Hibiskus",
+  "Jetzt in der Vase",
+  "In die Vase stellen",
+  "Eine Blume pro Tag. Alle Blumen kommen in dieselbe Vase.",
+  "Sie steht jetzt in der Vase, bei den Blumen der anderen.",
+  "Du hast heute schon eine Blume in die Vase gestellt. Morgen kannst du eine weitere hinzufügen.",
 ]
 export default t

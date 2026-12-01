@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { TributeToolbar } from '@/components/shrine/TributeToolbar'
 import { GiftPicker, GiftShelf } from '@/components/shrine/GiftPicker'
+import { FlowerPicker } from '@/components/shrine/FlowerPicker'
+import type { Flower } from '@/lib/flowers'
 import { VipUpgrade } from '@/components/shrine/VipUpgrade'
 import { AlbumViewer, CornerAlbum, MediaManager, PortraitPager, portraitsOf } from '@/components/shrine/ShrineMedia'
 import { DiarySheet, KeepsakeMaker, SharePanel } from '@/components/shrine/ShrinePanels'
@@ -29,6 +31,7 @@ const ShrineCabinet = dynamic(() => import('@/components/3d/ShrineCabinetArched'
 // Today's date where the visitor is (YYYY-MM-DD): candles reset at their midnight
 const localDay = () => new Date().toLocaleDateString('en-CA')
 const litKey = (petId: string) => `pm-candle:${petId}`
+const flowerKey = (petId: string) => `pm-flower:${petId}`
 
 export function ShrineClientSection({ pet: initialPet, candlesToday: initialToday }: { pet: Pet; candlesToday: number }) {
   const [pet, setPet] = useState(initialPet)
@@ -45,6 +48,17 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
   useEffect(() => {
     try { setLitToday(localStorage.getItem(litKey(pet.id)) === localDay()) } catch {}
   }, [pet.id])
+  // the vase: kinds of the last dozen flowers, and whether you've put yours in today
+  const [vase, setVase] = useState<(string | null)[]>([])
+  const [flowerOpen, setFlowerOpen] = useState(false)
+  const [floweredToday, setFloweredToday] = useState(false)
+  useEffect(() => {
+    try { setFloweredToday(localStorage.getItem(flowerKey(pet.id)) === localDay()) } catch {}
+  }, [pet.id])
+  const markFlowered = (on: boolean) => {
+    setFloweredToday(on)
+    try { if (on) localStorage.setItem(flowerKey(pet.id), localDay()); else localStorage.removeItem(flowerKey(pet.id)) } catch {}
+  }
   const markLit = () => {
     setLitToday(true)
     try { localStorage.setItem(litKey(pet.id), localDay()) } catch {}
@@ -86,6 +100,7 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
   // Guestbook is saved on the server; load it once the shrine opens
   useEffect(() => {
     fetch(`/api/guestbook?petId=${encodeURIComponent(pet.id)}`).then(r => r.json()).then(d => setMessages(d.entries ?? [])).catch(() => {})
+    fetch(`/api/tributes?petId=${encodeURIComponent(pet.id)}`).then(r => r.json()).then(d => setVase(d.flowers ?? [])).catch(() => {})
     fetch(`/api/diary?petId=${encodeURIComponent(pet.id)}`).then(r => r.json()).then(d => setDiary(d.entries ?? [])).catch(() => {})
     fetch(`/api/gifts?petId=${encodeURIComponent(pet.id)}`).then(r => r.json()).then(d => { setGifts(d.gifts ?? []); setGiftTotal(d.total ?? d.gifts?.length ?? 0) }).catch(() => {})
     setVisitorName(n => n || getVisitor().name)
@@ -117,8 +132,8 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
     setNewMsg('')
   }
 
-  /** Saves a candle or flower; the server's count is the one we show. */
-  const leaveTribute = async (type: 'candle' | 'flower') => {
+  /** Lights a candle; the server's count is the one we show. */
+  const leaveTribute = async (type: 'candle') => {
     if (type === 'candle') {
       if (litToday) return
       markLit()
@@ -144,21 +159,33 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
       }
       return
     }
-    setFlowers(n => n + 1) // show it straight away
+  }
+
+  /** Puts a flower in the vase (one a day); shown straight away, taken back if it doesn't save. */
+  const leaveFlower = async (f: Flower) => {
+    if (floweredToday) return false
+    markFlowered(true)
+    setFlowers(n => n + 1)
+    setVase(v => [f.id, ...v].slice(0, 12))
+    const v = getVisitor()
     const res = await fetch('/api/tributes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ petId: pet.id, type, visitorName: getVisitor().name }),
+      body: JSON.stringify({ petId: pet.id, type: 'flower', item: f.id, visitorId: v.id, visitorName: v.name, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }),
     }).catch(() => null)
-    if (res?.ok) {
-      const d = await res.json()
+    const d = await res?.json().catch(() => null)
+    if (d && typeof d.flower_count === 'number') {
       setCandles(d.candle_count)
       setFlowers(d.flower_count)
-    } else {
-      setFlowers(n => n - 1) // didn't save: take it back
+      if (d.ok) return true
+      setVase(list => list.slice(1)) // already left one today (on another tab or device)
+      return false
     }
+    markFlowered(false)
+    setFlowers(n => n - 1)
+    setVase(list => list.slice(1))
+    return false
   }
-
 
   return (
     <>
@@ -166,7 +193,7 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
       {/* a VIP pet's cabinet is the big one, like its niche in the VIP pavilion: give it more room */}
       {/* full window width: the 3D view has no visible edge, so the open doors aren't cut off when you zoom in */}
       <div className={`relative -mx-4 w-[calc(100%+2rem)] sm:mx-0 sm:w-screen [mask-image:linear-gradient(to_bottom,transparent,black_7%,black_93%,transparent)] ${pet.vip_position != null ? 'h-[min(460px,calc(100dvh-20rem))] min-h-[300px] sm:h-[680px]' : 'h-[min(360px,calc(100dvh-20rem))] min-h-[280px] sm:h-[540px]'}`}  ref={cabinetRef} data-cabinet aria-label={t("{name}'s shrine, {n} candles lit", { name: pet.name, n: candles })}>
-        <ShrineCabinet pet={shown} candlesToday={candlesToday} flowers={flowers} gifts={gifts.map(g => g.item)} />
+        <ShrineCabinet pet={shown} candlesToday={candlesToday} flowers={flowers} vase={vase} gifts={gifts.map(g => g.item)} />
         <div className="absolute left-4 top-8 sm:left-[calc(50%-22rem)]"><CornerAlbum pet={pet} onOpen={() => setAlbumOpen(true)} /></div>
       </div>
       <PortraitPager total={portraits.length} index={Math.min(portraitIdx, portraits.length - 1)} onChange={setPortraitIdx} />
@@ -212,6 +239,8 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
             guestbookCount={messages.length}
             diaryCount={diary.length}
             litToday={litToday}
+            floweredToday={floweredToday}
+            onFlower={() => setFlowerOpen(true)}
             onGuestbook={() => setGuestbookOpen(true)}
             onDiary={() => setDiaryOpen(true)}
             onKeepsake={() => setKeepsakeOpen(true)}
@@ -223,6 +252,7 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
         )}
       </div>
 
+      <FlowerPicker open={flowerOpen} onClose={() => setFlowerOpen(false)} petName={pet.name} leftToday={floweredToday} vase={vase} onLeave={leaveFlower} />
       <GiftPicker open={giftOpen} onClose={() => setGiftOpen(false)} pet={pet} shelf={gifts.map(g => g.item)} onLeft={g => { setGifts(prev => [g, ...prev]); setGiftTotal(n => n + 1) }} onDecor={setPet} onPreview={setTryDecor} />
 
       {/* S05: Guestbook & Tributes Modal */}

@@ -777,5 +777,18 @@ const t: string[] = [
   "Cảm ơn",
   "Gia đình cảm ơn bạn",
   "Kệ đã đầy. Món quà này sẽ thay chỗ món cũ nhất.",
+  "Một bông hoa",
+  "Hoa anh đào",
+  "Hoa hồng trắng",
+  "Hoa tulip",
+  "Hoa hướng dương",
+  "Hoa cúc vạn thọ",
+  "Hoa cúc",
+  "Hoa dâm bụt",
+  "Trong bình lúc này",
+  "Cắm vào bình",
+  "Mỗi ngày một bông hoa. Mọi bông hoa đều cắm chung một bình.",
+  "Hoa đã ở trong bình, cùng những bông hoa người khác để lại.",
+  "Hôm nay bạn đã cắm hoa vào bình rồi. Ngày mai có thể cắm thêm.",
 ]
 export default t

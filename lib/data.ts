@@ -7,6 +7,7 @@ import { k } from './tkey'
 import { randomUUID } from 'node:crypto'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { BACKDROPS, FRAMES } from '@/lib/decor'
+import { flowerById } from '@/lib/flowers'
 import type { Floor, GlobalStats, GuestbookEntry, Pet, Profile, Species, TributeType } from '@/types'
 import { FLOOR_CAPACITY, OPEN_NEXT_AT_FREE, VIP_CAPACITY } from '@/components/3d/sanctuary/plan'
 import { generateSlug, getFloorName } from '@/lib/utils'
@@ -311,6 +312,26 @@ export async function lightCandle(petId: string, visitorId: unknown, visitorName
   if (error?.code === '23503') return null // no such pet
   if (error) throw new Error(error.message)
   return data
+}
+
+/** Puts a flower of one kind (lib/flowers.ts) in the vase: one per visitor per pet per day, like candles. */
+export async function leaveFlower(petId: string, visitorId: unknown, visitorName: unknown, tz: unknown, item: unknown):
+  Promise<{ ok: boolean; candle_count: number; flower_count: number; next_at: string } | null> {
+  const vid = String(visitorId ?? '')
+  if (!isUuid(petId) || !/^[\w-]{8,64}$/.test(vid) || !flowerById(String(item))) return null
+  const { data, error } = await db().rpc('leave_flower', {
+    p_pet: petId, p_visitor: vid, p_name: cleanName(visitorName), p_tz: String(tz ?? 'UTC').slice(0, 64), p_item: String(item),
+  })
+  if (error?.code === '23503') return null // no such pet
+  if (error) throw new Error(error.message)
+  return data
+}
+
+/** The kinds of the last dozen flowers left for this pet, newest first (older flowers, from before kinds, are null). */
+export async function getRecentFlowers(petId: string): Promise<(string | null)[]> {
+  if (!isUuid(petId)) return []
+  const rows = must(await db().from('tributes').select('item').eq('pet_id', petId).eq('type', 'flower').order('created_at', { ascending: false }).limit(12)) as { item: string | null }[] | null
+  return (rows ?? []).map(r => r.item)
 }
 
 /** Candles lit for this pet in the last 24 hours (how tall its candle stands). */

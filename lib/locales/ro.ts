@@ -777,5 +777,18 @@ const t: string[] = [
   "Mulțumește",
   "Familia îți mulțumește",
   "Rafturile sunt pline. Acest cadou va lua locul celui mai vechi.",
+  "O floare",
+  "Floare de cireș",
+  "Trandafir alb",
+  "Lalea",
+  "Floarea-soarelui",
+  "Gălbenele",
+  "Margaretă",
+  "Hibiscus",
+  "Acum în vază",
+  "Pune-o în vază",
+  "O floare pe zi. Toate florile merg în aceeași vază.",
+  "E acum în vază, alături de florile lăsate de ceilalți.",
+  "Ai pus deja o floare în vază azi. Mâine poți adăuga alta.",
 ]
 export default t

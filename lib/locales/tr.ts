@@ -777,5 +777,18 @@ const t: string[] = [
   "Teşekkür et",
   "Aile teşekkür ediyor",
   "Raflar dolu. Bu hediye en eskisinin yerini alacak.",
+  "Bir çiçek",
+  "Kiraz çiçeği",
+  "Beyaz gül",
+  "Lale",
+  "Ayçiçeği",
+  "Kadife çiçeği",
+  "Papatya",
+  "Hibiskus",
+  "Şu an vazoda",
+  "Vazoya koy",
+  "Günde bir çiçek. Tüm çiçekler aynı vazoya gider.",
+  "Artık vazoda, başkalarının bıraktığı çiçeklerle birlikte.",
+  "Bugün vazoya zaten bir çiçek koydun. Yarın bir tane daha ekleyebilirsin.",
 ]
 export default t

@@ -777,5 +777,18 @@ const t: string[] = [
   "Bedanken",
   "De familie bedankt je",
   "De planken zijn vol. Dit cadeau neemt de plaats in van het oudste.",
+  "Een bloem",
+  "Kersenbloesem",
+  "Witte roos",
+  "Tulp",
+  "Zonnebloem",
+  "Goudsbloem",
+  "Madeliefje",
+  "Hibiscus",
+  "Nu in de vaas",
+  "In de vaas zetten",
+  "Eén bloem per dag. Alle bloemen gaan in dezelfde vaas.",
+  "Hij staat nu in de vaas, bij de bloemen van anderen.",
+  "Je hebt vandaag al een bloem in de vaas gezet. Morgen kun je er nog een toevoegen.",
 ]
 export default t

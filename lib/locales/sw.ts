@@ -777,5 +777,18 @@ const t: string[] = [
   "Shukuru",
   "Familia inakushukuru",
   "Rafu zimejaa. Zawadi hii itachukua nafasi ya ile ya zamani zaidi.",
+  "Ua moja",
+  "Ua la cheri",
+  "Waridi jeupe",
+  "Tulipu",
+  "Alizeti",
+  "Marigold",
+  "Deizi",
+  "Hibiskasi",
+  "Kwenye chombo sasa",
+  "Weka kwenye chombo",
+  "Ua moja kwa siku. Maua yote yanaingia kwenye chombo kimoja.",
+  "Sasa liko kwenye chombo, pamoja na maua ya wengine.",
+  "Umeshaweka ua kwenye chombo leo. Unaweza kuongeza jingine kesho.",
 ]
 export default t

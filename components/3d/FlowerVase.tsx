@@ -4,6 +4,7 @@
 
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { SplineCurve, CatmullRomCurve3, Color, DoubleSide, InstancedMesh, Matrix4, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PlaneGeometry, Vector2, Vector3 } from 'three'
+import { flowerById } from '@/lib/flowers'
 
 type V3 = [number, number, number]
 
@@ -28,15 +29,17 @@ function cupped(w: number, h: number, curl: number, cup: number, leaf = false) {
   return g
 }
 
-export function FlowerVase({ at, stems }: { at: V3; stems: number }) {
+/** `kinds`: the flowers left, newest first (lib/flowers.ts ids; null for ones from before kinds), coloured bloom by bloom. */
+export function FlowerVase({ at, stems, kinds = [] }: { at: V3; stems: number; kinds?: (string | null)[] }) {
   const n = Math.max(3, Math.min(12, stems))
   // each bloom: where its stem ends, how it leans
   const blooms = useMemo(() => Array.from({ length: n }, (_, i) => {
     const a = i * 2.39996 + 0.4, ring = i === 0 ? 0 : i < 5 ? 1 : 2
     const lean = 0.08 + ring * 0.16 + (i % 3) * 0.03, len = 0.2 + (ring === 0 ? 0.08 : ring === 1 ? 0.05 : 0.01) + (i % 4) * 0.012
     const tip = new Vector3(Math.cos(a) * Math.sin(lean) * len, NECK + Math.cos(lean) * len, Math.sin(a) * Math.sin(lean) * len)
-    return { a, lean, tip, size: 0.9 + (i % 3) * 0.12, color: ROSE[i % ROSE.length], open: 0.16 + (i % 4) * 0.05 }
-  }), [n])
+    const kind = kinds.length ? flowerById(kinds[i % kinds.length]) : undefined
+    return { a, lean, tip, size: 0.9 + (i % 3) * 0.12, color: kind?.petal ?? ROSE[i % ROSE.length], center: kind?.center, open: 0.16 + (i % 4) * 0.05 }
+  }), [n, kinds.join()])
 
   const geo = useMemo(() => ({
     petal: cupped(0.036, 0.04, 0.9, 0.25),
@@ -78,7 +81,7 @@ export function FlowerVase({ at, stems }: { at: V3; stems: number }) {
         }
       })
       local.position.set(0, 0.012, 0); local.rotation.set(0, 0, 0); local.scale.set(0.012, 0.016, 0.012); local.updateMatrix()
-      buds.current.setMatrixAt(s, m.multiplyMatrices(o.matrix, local.matrix)); buds.current.setColorAt(s, c.set(b.color).offsetHSL(0, 0.05, -0.12)); s++
+      buds.current.setMatrixAt(s, m.multiplyMatrices(o.matrix, local.matrix)); buds.current.setColorAt(s, b.center ? c.set(b.center) : c.set(b.color).offsetHSL(0, 0.05, -0.12)); s++
       // two leaves on each stem, part way up, turned out to the sides
       for (const [t, side] of [[0.45, 1], [0.7, -1]] as const) {
         const pt = geo.stems[i].getPoint(t)

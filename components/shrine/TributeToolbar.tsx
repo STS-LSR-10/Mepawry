@@ -2,7 +2,6 @@
 import { useT } from '@/lib/i18n'
 // components/shrine/TributeToolbar.tsx — S04 Shrine action bar
 
-import { useState } from 'react'
 import { cn, formatCount } from '@/lib/utils'
 
 interface TributeToolbarProps {
@@ -13,13 +12,16 @@ interface TributeToolbarProps {
   diaryCount: number
   /** This visitor already lit today's candle (one a day, new one after midnight). */
   litToday: boolean
+  /** This visitor already put today's flower in the vase. */
+  floweredToday: boolean
+  onFlower: () => void
   onGuestbook: () => void
   onDiary: () => void
   /** Leave out to hide the keepsake button. */
   onKeepsake?: () => void
   onGift: () => void
   onShare: () => void
-  onTribute?: (type: 'candle' | 'flower') => void
+  onTribute?: (type: 'candle') => void
 }
 
 export function TributeToolbar({
@@ -29,6 +31,8 @@ export function TributeToolbar({
   guestbookCount,
   diaryCount,
   litToday,
+  floweredToday,
+  onFlower,
   onGuestbook,
   onDiary,
   onKeepsake,
@@ -37,17 +41,9 @@ export function TributeToolbar({
   onTribute,
 }: TributeToolbarProps) {
   const t = useT()
-  const [justFlowered, setJustFlowered] = useState(false)
 
   const lightCandle = () => {
     if (!litToday) onTribute?.('candle')
-  }
-
-  const leaveFlower = async () => {
-    if (justFlowered) return
-    onTribute?.('flower')
-    setJustFlowered(true)
-    setTimeout(() => setJustFlowered(false), 3000)
   }
 
   return (
@@ -72,8 +68,8 @@ export function TributeToolbar({
         emoji="🌸"
         label="Flower"
         count={flowers}
-        active={justFlowered}
-        onClick={leaveFlower}
+        active={floweredToday}
+        onClick={onFlower}
         aria-label={t('Leave a flower. {n} flowers left', { n: flowers })}
       />
 

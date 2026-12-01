@@ -777,5 +777,18 @@ const t: string[] = [
   "Kiitä",
   "Perhe kiittää",
   "Hyllyt ovat täynnä. Tämä lahja korvaa vanhimman.",
+  "Kukka",
+  "Kirsikankukka",
+  "Valkoinen ruusu",
+  "Tulppaani",
+  "Auringonkukka",
+  "Kehäkukka",
+  "Päivänkakkara",
+  "Hibiskus",
+  "Maljakossa nyt",
+  "Laita maljakkoon",
+  "Yksi kukka päivässä. Kaikki kukat menevät samaan maljakkoon.",
+  "Se on nyt maljakossa muiden tuomien kukkien kanssa.",
+  "Olet jo laittanut kukan maljakkoon tänään. Voit lisätä toisen huomenna.",
 ]
 export default t

@@ -777,5 +777,18 @@ const t: string[] = [
   "Köszönöm",
   "A család köszöni",
   "A polcok megteltek. Ez az ajándék a legrégebbi helyére kerül.",
+  "Egy virág",
+  "Cseresznyevirág",
+  "Fehér rózsa",
+  "Tulipán",
+  "Napraforgó",
+  "Körömvirág",
+  "Margaréta",
+  "Hibiszkusz",
+  "Most a vázában",
+  "Tedd a vázába",
+  "Naponta egy virág. Minden virág ugyanabba a vázába kerül.",
+  "Már a vázában van, a többiek virágai mellett.",
+  "Ma már tettél virágot a vázába. Holnap tehetsz még egyet.",
 ]
 export default t

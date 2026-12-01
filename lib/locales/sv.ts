@@ -777,5 +777,18 @@ const t: string[] = [
   "Tacka",
   "Familjen tackar dig",
   "Hyllorna är fulla. Den här gåvan tar platsen för den äldsta.",
+  "En blomma",
+  "Körsbärsblom",
+  "Vit ros",
+  "Tulpan",
+  "Solros",
+  "Ringblomma",
+  "Prästkrage",
+  "Hibiskus",
+  "I vasen nu",
+  "Sätt den i vasen",
+  "En blomma om dagen. Alla blommor hamnar i samma vas.",
+  "Den står i vasen nu, tillsammans med andras blommor.",
+  "Du har redan satt en blomma i vasen i dag. I morgon kan du lägga till en till.",
 ]
 export default t

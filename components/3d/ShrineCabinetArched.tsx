@@ -84,7 +84,7 @@ function useGeo<G extends BufferGeometry>(make: () => G, deps: unknown[]) {
   return g
 }
 
-export default function ShrineCabinetArched({ pet, candlesToday, flowers, gifts }: { pet: Pet; candlesToday: number; flowers: number; gifts: string[] }) {
+export default function ShrineCabinetArched({ pet, candlesToday, flowers, vase = [], gifts }: { pet: Pet; candlesToday: number; flowers: number; vase?: (string | null)[]; gifts: string[] }) {
   const low = useQuality() === 'low'
   const recovery = useContextLossRecovery()
   const vip = pet.vip_position != null
@@ -114,7 +114,7 @@ export default function ShrineCabinetArched({ pet, candlesToday, flowers, gifts 
         </Environment>
       )}
       <FitCamera d={d} vip={vip} />
-      <Cabinet d={d} pet={pet} candlesToday={candlesToday} flowers={flowers} gifts={gifts} low={low} />
+      <Cabinet d={d} pet={pet} candlesToday={candlesToday} flowers={flowers} vase={vase} gifts={gifts} low={low} />
       <Bokeh count={low ? 10 : 22} />
       <Sparkles count={low ? 25 : 60} scale={[5, 3.4, 2.5]} size={1.6} speed={0.18} color="#FFE0B0" opacity={0.55} />
       <OrbitControls
@@ -142,7 +142,7 @@ function FitCamera({ d, vip }: { d: Dims; vip: boolean }) {
   return null
 }
 
-function Cabinet({ d, pet, candlesToday, flowers, gifts, low }: { d: Dims; pet: Pet; candlesToday: number; flowers: number; gifts: string[]; low: boolean }) {
+function Cabinet({ d, pet, candlesToday, flowers, vase, gifts, low }: { d: Dims; pet: Pet; candlesToday: number; flowers: number; vase: (string | null)[]; gifts: string[]; low: boolean }) {
   const { W, H, DP, OUT, OPEN, SPRING, FLOOR, BACK, SHELF_Y, SHELF_X } = d
   const m = useMaterials(low)
   const photo = useTex(() => petTexture(pet, false), [pet.id, pet.primary_photo_url])
@@ -277,7 +277,7 @@ function Cabinet({ d, pet, candlesToday, flowers, gifts, low }: { d: Dims; pet: 
       {/* one of each kind, with how many were left: free on the left, bought on the right */}
       {shelved.map(({ id, n, size, fit, at }) =>
         <GiftSprite key={`${id}${n}`} emoji={giftById(id)?.emoji ?? '🎁'} img={giftById(id)?.img} at={at} count={n} size={size} fit={fit} />)}
-      <FlowerVase at={[-d.ITEM_X, FLOOR + 0.024, 0.02]} stems={5 + Math.min(flowers, 7)} />
+      <FlowerVase at={[-d.ITEM_X, FLOOR + 0.024, 0.02]} stems={5 + Math.min(flowers, 7)} kinds={vase} />
       <PillarCandle at={[d.ITEM_X, FLOOR + 0.024, 0.02]} today={candlesToday} glow={glow} m={m} low={low} soft={!!grand} />
       <group position={[0, FLOOR + 0.024, 0.1]}>
         {[-0.28, 0.28].map(x => <mesh key={x} position={[x, 0.03, 0]} material={m.gold}><boxGeometry args={[0.05, 0.06, 0.05]} /></mesh>)}
