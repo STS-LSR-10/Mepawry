@@ -28,6 +28,9 @@ export interface Pet {
   gallery_urls: string[]
   birth_year: number | null
   death_year: number | null
+  /** birthday and the day they passed as 'MM-DD' (the years are above), or null */
+  birth_md?: string | null
+  death_md?: string | null
   epitaph: string | null
   epitaph_translations: Record<string, string>
   floor_id: number

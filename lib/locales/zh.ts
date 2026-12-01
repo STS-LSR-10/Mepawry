@@ -722,5 +722,7 @@ const t: string[] = [
   "英文拼写的名字",
   "例如 Khao Suay",
   "显示在名字下方，方便看不懂的访客",
+  "今天是生日",
+  "今天是离开的日子",
 ]
 export default t

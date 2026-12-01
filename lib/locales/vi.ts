@@ -722,5 +722,7 @@ const t: string[] = [
   "Tên bằng chữ cái Latinh",
   "vd. Khao Suay",
   "Hiển thị dưới tên cho khách không đọc được",
+  "Hôm nay là sinh nhật",
+  "Ra đi vào ngày này",
 ]
 export default t

@@ -126,15 +126,31 @@ export async function toggleLike(postId: string, liker: unknown): Promise<{ like
   return data
 }
 
-/** Who to remember today: shrines placed on this day in an earlier year, and the newest arrivals this week. */
-export async function todayPets(): Promise<{ pet: Pet; reason: 'anniversary' | 'new'; years?: number }[]> {
+export type TodayReason = 'birthday' | 'passing' | 'anniversary' | 'new'
+
+/** Today's month-days ('MM-DD', UTC like anniversary_pets); in a non-leap year 28 Feb also stands for 29 Feb. */
+export function todayMonthDays(now = new Date()): string[] {
+  const md = now.toISOString().slice(5, 10), y = now.getUTCFullYear()
+  return md === '02-28' && new Date(Date.UTC(y, 1, 29)).getUTCMonth() !== 1 ? [md, '02-29'] : [md]
+}
+
+/** Who to remember today: birthdays and the days they passed, then shrines placed on this day in an earlier year,
+ *  then the newest arrivals this week. */
+export async function todayPets(): Promise<{ pet: Pet; reason: TodayReason; years?: number }[]> {
   const since = new Date(Date.now() - 7 * 86_400_000).toISOString()
-  const [anniv, fresh] = await Promise.all([
+  const mds = todayMonthDays().join(',')
+  const [days, anniv, fresh] = await Promise.all([
+    db().from('pets').select('*').or(`birth_md.in.(${mds}),death_md.in.(${mds})`).order('created_at').limit(40),
     db().rpc('anniversary_pets'),
     db().from('pets').select('*').gte('created_at', since).order('created_at', { ascending: false }).limit(30),
   ])
   const now = new Date().getFullYear()
+  const today = todayMonthDays()
   return [
+    ...((must(days) ?? []) as Pet[]).flatMap(pet => [
+      ...(today.includes(pet.birth_md ?? '') ? [{ pet, reason: 'birthday' as const }] : []),
+      ...(today.includes(pet.death_md ?? '') ? [{ pet, reason: 'passing' as const }] : []),
+    ]),
     ...((must(anniv) ?? []) as Pet[]).map(pet => ({ pet, reason: 'anniversary' as const, years: now - new Date(pet.created_at).getFullYear() })),
     ...((must(fresh) ?? []) as Pet[]).map(pet => ({ pet, reason: 'new' as const })),
   ]

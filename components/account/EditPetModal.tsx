@@ -1,6 +1,7 @@
 'use client'
 // components/account/EditPetModal.tsx — The owner changes a memorial's name, kind, years, words or photo.
 
+import { MonthDayPicker } from '@/components/ui/MonthDayPicker'
 import { useEffect, useRef, useState } from 'react'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
@@ -16,7 +17,7 @@ const field = 'w-full rounded-xl border border-[#D4C9BF] bg-white px-3 py-2 text
 
 export function EditPetModal({ pet, onClose, onSaved }: { pet: Pet | null; onClose: () => void; onSaved: (p: Pet) => void }) {
   const t = useT()
-  const [form, setForm] = useState({ name: '', name_latin: '', species: 'dog' as Species, birth_year: '', death_year: '', epitaph: '', country_code: 'XX', show_flag: true })
+  const [form, setForm] = useState({ name: '', name_latin: '', species: 'dog' as Species, birth_year: '', death_year: '', birth_md: '', death_md: '', epitaph: '', country_code: 'XX', show_flag: true })
   const [photo, setPhoto] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -24,7 +25,7 @@ export function EditPetModal({ pet, onClose, onSaved }: { pet: Pet | null; onClo
 
   useEffect(() => {
     if (!pet) return
-    setForm({ name: pet.name, name_latin: pet.name_latin ?? '', species: pet.species, birth_year: pet.birth_year ? String(pet.birth_year) : '', death_year: pet.death_year ? String(pet.death_year) : '', epitaph: pet.epitaph ?? '', country_code: pet.country_code, show_flag: pet.show_flag !== false })
+    setForm({ name: pet.name, name_latin: pet.name_latin ?? '', species: pet.species, birth_year: pet.birth_year ? String(pet.birth_year) : '', death_year: pet.death_year ? String(pet.death_year) : '', birth_md: pet.birth_md ?? '', death_md: pet.death_md ?? '', epitaph: pet.epitaph ?? '', country_code: pet.country_code, show_flag: pet.show_flag !== false })
     setPhoto(null); setError('')
   }, [pet])
 
@@ -45,6 +46,8 @@ export function EditPetModal({ pet, onClose, onSaved }: { pet: Pet | null; onClo
         name: form.name.trim(), name_latin: form.name_latin.trim() || null, species: form.species, epitaph: form.epitaph, country_code: form.country_code, show_flag: form.show_flag,
         birth_year: form.birth_year ? Number(form.birth_year) : null,
         death_year: form.death_year ? Number(form.death_year) : null,
+        birth_md: form.birth_md || null,
+        death_md: form.death_md || null,
         photo,
       }),
     }).catch(() => null)
@@ -95,6 +98,7 @@ export function EditPetModal({ pet, onClose, onSaved }: { pet: Pet | null; onClo
             <div key={k} className="flex-1">
               <label htmlFor={`edit-${k}`} className="mb-1 block text-xs font-medium text-[#2A1E17]">{k === 'birth_year' ? t('Born') : t('Passed')}</label>
               <input id={`edit-${k}`} type="number" min="1900" max={new Date().getFullYear()} value={form[k]} onChange={e => setForm(f => ({ ...f, [k]: e.target.value }))} className={field} />
+              <MonthDayPicker id={`edit-${k}-md`} value={form[k === 'birth_year' ? 'birth_md' : 'death_md']} onChange={md => setForm(f => ({ ...f, [k === 'birth_year' ? 'birth_md' : 'death_md']: md }))} className={field} />
             </div>
           ))}
         </div>

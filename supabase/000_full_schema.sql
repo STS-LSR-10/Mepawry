@@ -344,3 +344,7 @@ $$;
 revoke execute on function visitor_stats(date, date) from public, anon, authenticated;
 grant execute on function visitor_stats(date, date) to service_role;
 
+-- 012: birthday and passing day (month-day)
+alter table pets add column if not exists birth_md text check (birth_md is null or birth_md ~ '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+alter table pets add column if not exists death_md text check (death_md is null or death_md ~ '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+

@@ -722,5 +722,7 @@ const t: string[] = [
   "Pangalan sa English na titik",
   "hal. Khao Suay",
   "Ipinapakita sa ilalim ng pangalan para sa mga bisitang hindi ito mabasa",
+  "Kaarawan ngayon",
+  "Pumanaw sa araw na ito",
 ]
 export default t

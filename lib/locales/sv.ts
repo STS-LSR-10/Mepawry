@@ -722,5 +722,7 @@ const t: string[] = [
   "Namn med latinska bokstäver",
   "t.ex. Khao Suay",
   "Visas under namnet för besökare som inte kan läsa det",
+  "Fyller år i dag",
+  "Gick bort denna dag",
 ]
 export default t

@@ -722,5 +722,7 @@ const t: string[] = [
   "Imię alfabetem łacińskim",
   "np. Khao Suay",
   "Wyświetlane pod imieniem dla odwiedzających, którzy nie mogą go przeczytać",
+  "Dziś urodziny",
+  "Rocznica odejścia",
 ]
 export default t

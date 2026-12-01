@@ -722,5 +722,7 @@ const t: string[] = [
   "Nama dalam huruf Latin",
   "mis. Khao Suay",
   "Ditampilkan di bawah nama untuk pengunjung yang tidak bisa membacanya",
+  "Ulang tahun hari ini",
+  "Berpulang pada hari ini",
 ]
 export default t

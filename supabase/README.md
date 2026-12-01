@@ -14,6 +14,7 @@ SQL files are numbered in the order they were made. Run them in **Supabase → S
 | `009_name_latin.sql` | A pet's name in English letters (optional) |
 | `010_translations.sql` | Kept translations of epitaphs, guestbook notes and board posts |
 | `011_admin_stats.sql` | Daily visitors and AI usage for the admin page |
+| `012_special_days.sql` | A pet's birthday and passing day (month-day, optional) |
 
 **Existing database:** run only the numbered files after the last one you ran.
 Every file is safe to run more than once.

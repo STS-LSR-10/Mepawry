@@ -1,6 +1,7 @@
 'use client'
 // components/shrine/AddPetModal.tsx — Pet Creation Flow (S03)
 
+import { MonthDayPicker } from '@/components/ui/MonthDayPicker'
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { Modal } from '@/components/ui/Modal'
@@ -48,6 +49,8 @@ export function AddPetModal({ open, onClose }: AddPetModalProps) {
     species: 'dog' as Species,
     birth_year: '',
     death_year: '',
+    birth_md: '',
+    death_md: '',
     epitaph: '',
   })
   const [slot, setSlot] = useState<SlotChoice>(null)
@@ -138,6 +141,8 @@ export function AddPetModal({ open, onClose }: AddPetModalProps) {
           show_flag: showFlag,
           birth_year: form.birth_year ? Number(form.birth_year) : null,
           death_year: form.death_year ? Number(form.death_year) : null,
+          birth_md: form.birth_md || null,
+          death_md: form.death_md || null,
           epitaph: form.epitaph.trim() || null,
           primary_photo_url: photoPreview,
           vipSession,
@@ -168,7 +173,7 @@ export function AddPetModal({ open, onClose }: AddPetModalProps) {
     setError(null)
     setCreatedSlug(null)
     setExpanded(false)
-    setForm({ name: '', name_latin: '', species: 'dog', birth_year: '', death_year: '', epitaph: '' })
+    setForm({ name: '', name_latin: '', species: 'dog', birth_year: '', death_year: '', birth_md: '', death_md: '', epitaph: '' })
     setSlot(null)
     setVipNiche(null)
     setNeedLogin(false)
@@ -315,6 +320,7 @@ export function AddPetModal({ open, onClose }: AddPetModalProps) {
                       onChange={e => setForm(f => ({ ...f, birth_year: e.target.value }))}
                       className="w-full rounded-xl border border-[#D4C9BF] bg-white px-3 py-2 text-sm text-[#2A1E17] placeholder:text-[#B5A99F] focus:outline-none focus:ring-2 focus:ring-[#D9823B]"
                     />
+                    <MonthDayPicker id="born-md" value={form.birth_md} onChange={md => setForm(f => ({ ...f, birth_md: md }))} className="rounded-xl border border-[#D4C9BF] bg-white py-2 text-sm text-[#2A1E17] focus:outline-none focus:ring-2 focus:ring-[#D9823B]" />
                   </div>
                   <div className="flex-1">
                     <label htmlFor="died-year" className="block text-xs font-medium text-[#2A1E17] mb-1">{t('Passed')}</label>
@@ -328,6 +334,7 @@ export function AddPetModal({ open, onClose }: AddPetModalProps) {
                       onChange={e => setForm(f => ({ ...f, death_year: e.target.value }))}
                       className="w-full rounded-xl border border-[#D4C9BF] bg-white px-3 py-2 text-sm text-[#2A1E17] placeholder:text-[#B5A99F] focus:outline-none focus:ring-2 focus:ring-[#D9823B]"
                     />
+                    <MonthDayPicker id="died-md" value={form.death_md} onChange={md => setForm(f => ({ ...f, death_md: md }))} className="rounded-xl border border-[#D4C9BF] bg-white py-2 text-sm text-[#2A1E17] focus:outline-none focus:ring-2 focus:ring-[#D9823B]" />
                   </div>
                 </div>
 

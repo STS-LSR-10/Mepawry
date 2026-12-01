@@ -99,6 +99,11 @@ export async function getNeighbours(pet: Pet): Promise<{ prev: Pet | null; next:
 }
 
 const SPECIES: Species[] = ['dog', 'cat', 'other']
+/** 'MM-DD' for a real month and day (29 Feb allowed), else null */
+const monthDay = (v: unknown) => {
+  const m = /^(\d\d)-(\d\d)$/.exec(String(v ?? ''))
+  return m && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= new Date(Date.UTC(2000, +m[1], 0)).getUTCDate() ? String(v) : null
+}
 const year = (v: unknown) => (typeof v === 'number' && v >= 1900 && v <= new Date().getFullYear() ? Math.floor(v) : null)
 
 /** The floors taking new shrines and which shelves are taken on one of them (the lowest, unless another open one is asked for). */
@@ -125,6 +130,8 @@ function petFields(data: Partial<Pet>) {
     species: SPECIES.includes(data.species as Species) ? data.species : 'other',
     birth_year: year(data.birth_year),
     death_year: year(data.death_year),
+    birth_md: monthDay(data.birth_md),
+    death_md: monthDay(data.death_md),
     epitaph: data.epitaph ? String(data.epitaph).trim().slice(0, 500) || null : null,
     ...(/^[A-Z]{2}$/.test(String(data.country_code)) ? { country_code: String(data.country_code) } : {}),
     ...(typeof data.show_flag === 'boolean' ? { show_flag: data.show_flag } : {}),

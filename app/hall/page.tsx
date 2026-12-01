@@ -13,6 +13,7 @@ import { setPref, usePref, type ViewPref } from '@/lib/settings'
 import { describe, getVisitor, useActivity, useOnlineCount } from '@/lib/visitor'
 import { useAccount } from '@/lib/account'
 import { BoardSheet } from '@/components/board/Board'
+import { TodayToast } from '@/components/shrine/TodayToast'
 import { NewPetsViewer } from '@/components/shrine/NewPetsViewer'
 import { LookEditor } from '@/components/account/LookEditor'
 import { MyPageSheet } from '@/components/account/MyPageSheet'
@@ -63,6 +64,7 @@ export default function HallPage() {
   const [floorSelectorOpen, setFloorSelectorOpen] = useState(false)
   // The community board opens from the header button or by tapping the board in the lobby
   const [boardOpen, setBoardOpen] = useState(false)
+  const [boardTab, setBoardTab] = useState<'today' | undefined>(undefined) // the Today toast opens it on Today
   const [newPetsOpen, setNewPetsOpen] = useState(false)
   const myLook = useMyLook()
   const t = useT()
@@ -174,6 +176,7 @@ export default function HallPage() {
 
       {/* 3D World */}
       <Splash ready={worldReady} />
+      <TodayToast ready={worldReady} onOpen={() => { setBoardTab('today'); setBoardOpen(true) }} />
       <Suspense fallback={null}>
         {startAt !== undefined && <MemorialWorld3D
           startAt={startAt ?? undefined}
@@ -287,7 +290,7 @@ export default function HallPage() {
       {/* Fade between domes */}
       <div className={`pointer-events-none fixed inset-0 z-40 bg-[#17131B] transition-opacity duration-300 ${fading ? 'opacity-100' : 'opacity-0'}`} />
 
-      <BoardSheet open={boardOpen} onClose={() => setBoardOpen(false)} />
+      <BoardSheet open={boardOpen} tab={boardTab} onClose={() => { setBoardOpen(false); setBoardTab(undefined) }} />
       <NewPetsViewer open={newPetsOpen} onClose={() => setNewPetsOpen(false)} />
       <MyPageSheet open={myPageOpen} onClose={() => setMyPageOpen(false)} name={avatarName} />
 

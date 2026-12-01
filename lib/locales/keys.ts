@@ -724,4 +724,6 @@ export const KEYS = [
   "Name in English letters",
   "e.g. Khao Suay",
   "Shown under their name for visitors who can’t read it",
+  "Birthday today",
+  "Passed away on this day",
 ] as const

@@ -722,5 +722,7 @@ const t: string[] = [
   "Latin harfleriyle ad",
   "örn. Khao Suay",
   "Adı okuyamayan ziyaretçiler için adın altında gösterilir",
+  "Bugün doğum günü",
+  "Bu gün aramızdan ayrıldı",
 ]
 export default t

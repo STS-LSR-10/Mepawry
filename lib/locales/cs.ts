@@ -722,5 +722,7 @@ const t: string[] = [
   "Jméno latinkou",
   "např. Khao Suay",
   "Zobrazí se pod jménem návštěvníkům, kteří ho nepřečtou",
+  "Dnes má narozeniny",
+  "Výročí odchodu",
 ]
 export default t

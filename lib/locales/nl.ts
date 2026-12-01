@@ -722,5 +722,7 @@ const t: string[] = [
   "Naam in Latijnse letters",
   "bijv. Khao Suay",
   "Wordt onder de naam getoond voor bezoekers die hem niet kunnen lezen",
+  "Vandaag jarig",
+  "Op deze dag overleden",
 ]
 export default t

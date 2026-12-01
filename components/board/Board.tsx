@@ -13,6 +13,8 @@ import { photoToDataUrl } from '@/lib/photo'
 import { cn, flagEmoji, SPECIES_LOOK, timeAgo } from '@/lib/utils'
 import type { Pet } from '@/types'
 import type { Comment, Post, Sort } from '@/lib/board'
+import type { TodayReason } from '@/lib/board'
+import { todayLine } from '@/components/shrine/TodayToast'
 import { Translatable } from '@/components/ui/Translatable'
 
 type Tab = 'stories' | 'today' | 'notes'
@@ -323,7 +325,7 @@ function Comments({ postId, onCount }: { postId: string; onCount: (n: number) =>
 
 function Today() {
   const t = useT()
-  const [items, setItems] = useState<{ pet: Pet; reason: 'anniversary' | 'new'; years?: number }[] | null>(null)
+  const [items, setItems] = useState<{ pet: Pet; reason: TodayReason; years?: number }[] | null>(null)
   const [lit, setLit] = useState<Set<string>>(new Set())
   useEffect(() => { fetch('/api/board/today').then(r => r.json()).then(d => setItems(d.items ?? [])).catch(() => setItems([])) }, [])
   const light = async (pet: Pet) => {
@@ -344,7 +346,7 @@ function Today() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold text-[#2A1E17]">{pet.name} {pet.show_flag !== false && flagEmoji(pet.country_code)}</p>
-            <p className="text-xs text-[#8E8278]">{reason === 'anniversary' ? `🕯️ ${t('{n} years in the hall today', { n: years ?? 1 })}` : `🌱 ${t('New in the hall this week')}`}</p>
+            <p className="text-xs text-[#8E8278]">{todayLine(reason, years, t).join(' ')}</p>
           </div>
           <button onClick={() => light(pet)} disabled={lit.has(pet.id)}
             className="shrink-0 rounded-full bg-[#F4E3CF] px-3 py-1.5 text-xs font-semibold text-[#5C3A1E] disabled:bg-[#E9F5E9] disabled:text-[#2E7D4F]">
@@ -434,7 +436,7 @@ const Pin = () => <span aria-hidden className="absolute left-1/2 top-1.5 h-3 w-3
 const Empty = ({ text }: { text: string }) => <p className="rounded-2xl bg-[#FFF8EE]/85 px-4 py-6 text-center text-sm text-[#5C5046]">{useT()(text)}</p>
 
 /** The board as a full-height sheet over the 3D hall. */
-export function BoardSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function BoardSheet({ open, onClose, tab }: { open: boolean; onClose: () => void; tab?: Tab }) {
   const t = useT()
   useEffect(() => {
     if (!open) return
@@ -446,7 +448,7 @@ export function BoardSheet({ open, onClose }: { open: boolean; onClose: () => vo
   return (
     <div className="fixed inset-0 z-50 flex justify-center bg-black/45 backdrop-blur-sm sm:p-4" role="dialog" aria-modal="true" aria-label={t('Mepawry Board')} onClick={onClose}>
       <div className="h-full w-full max-w-2xl overflow-hidden sm:rounded-3xl" onClick={e => e.stopPropagation()}>
-        <Board onClose={onClose} />
+        <Board onClose={onClose} initialTab={tab} />
       </div>
     </div>
   )

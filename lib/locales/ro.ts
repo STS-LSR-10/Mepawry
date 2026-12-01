@@ -722,5 +722,7 @@ const t: string[] = [
   "Numele cu litere latine",
   "ex. Khao Suay",
   "Afișat sub nume pentru vizitatorii care nu îl pot citi",
+  "Zi de naștere azi",
+  "A plecat într-o zi ca aceasta",
 ]
 export default t

@@ -722,5 +722,7 @@ const t: string[] = [
   "Jina kwa herufi za Kiingereza",
   "mf. Khao Suay",
   "Huonyeshwa chini ya jina kwa wageni wasioweza kulisoma",
+  "Siku ya kuzaliwa leo",
+  "Aliaga dunia siku hii",
 ]
 export default t

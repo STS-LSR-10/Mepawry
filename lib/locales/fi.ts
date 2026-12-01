@@ -722,5 +722,7 @@ const t: string[] = [
   "Nimi latinalaisin kirjaimin",
   "esim. Khao Suay",
   "Näytetään nimen alla vierailijoille, jotka eivät osaa lukea sitä",
+  "Syntymäpäivä tänään",
+  "Poistui tänä päivänä",
 ]
 export default t
