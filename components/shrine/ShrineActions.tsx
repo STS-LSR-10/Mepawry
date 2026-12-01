@@ -33,7 +33,7 @@ export function ShrineActions({ pet }: { pet: Pet }) {
 
   const btn = 'grid h-11 w-11 place-items-center rounded-full text-2xl text-[#FAF7F2] transition hover:bg-white/10 disabled:opacity-50'
   return (
-    <div className="absolute right-3 top-24 flex gap-1 sm:right-6">
+    <div className="flex gap-0.5 justify-self-end">
       <button onClick={star} aria-pressed={starred} aria-label={t(starred ? 'Remove star' : 'Star this memorial')} title={t(starred ? 'Remove star' : 'Star this memorial')} className={btn}>
         <span className={starred ? 'text-[#F2C14E]' : ''} aria-hidden>{starred ? '★' : '☆'}</span>
       </button>

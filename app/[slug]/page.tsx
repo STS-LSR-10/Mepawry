@@ -5,12 +5,12 @@ import Link from 'next/link'
 import { T } from '@/lib/i18n'
 import { getCandlesToday, getNeighbours, getPetBySlug, recordVisit } from '@/lib/data'
 import { formatYears, formatCount, calculateAge, flagEmoji, getFloorName, SPECIES_LOOK } from '@/lib/utils'
-import { SiteNav } from '@/components/site/SiteNav'
 import { Starfield } from '@/components/site/LandingFx'
 import { ShrineActions } from '@/components/shrine/ShrineActions'
 import { ShrineClientSection } from './ShrineClientSection'
 import { ChangePhotoButton } from './ChangePhotoButton'
-import { NameInLatin, Translatable } from '@/components/ui/Translatable'
+import { NameInLatin } from '@/components/ui/Translatable'
+import { Epitaph } from './Epitaph'
 
 interface ShrinePageProps {
   params: Promise<{ slug: string }>
@@ -50,7 +50,6 @@ export default async function ShrinePage({ params }: ShrinePageProps) {
       style={{ background: 'radial-gradient(70% 60% at 50% 45%, #0E1020 0%, #05060C 55%, #000 100%)' }}
     >
       <Starfield />
-      <SiteNav />
 
       {prev && next && [['‹', prev, 'left-0 rounded-r-xl', 'Previous'], ['›', next, 'right-0 rounded-l-xl', 'Next']].map(([icon, p, pos, label]) => (
         <Link
@@ -63,27 +62,23 @@ export default async function ShrinePage({ params }: ShrinePageProps) {
         </Link>
       ))}
 
-      <main className="relative z-[2] flex min-h-dvh flex-col items-center px-4 pb-40 pt-24 text-center">
-        <Link href="/hall" className="mb-4 self-start text-sm text-[#FAF7F2]/60 transition hover:text-[#FAF7F2] sm:ml-6">
-          ‹ <T text="Back to the hall" />
-        </Link>
-
-        <ShrineActions pet={pet} />
-        <h1 className="font-serif text-4xl font-medium sm:text-5xl">{pet.name}</h1>
-        <NameInLatin name={pet.name} latin={pet.name_latin} className="mt-1 font-serif text-lg italic text-[#FAF7F2]/70" />
-        <p className="mt-2 text-sm text-[#FAF7F2]/70">
+      {/* A compact header (no site menu here), so the shrine fits on a phone screen above the tribute bar */}
+      <main className="relative z-[2] flex min-h-dvh flex-col items-center px-4 pb-40 pt-[max(0.75rem,env(safe-area-inset-top))] text-center">
+        <div className="grid w-full max-w-3xl grid-cols-[5.75rem_1fr_5.75rem] items-center gap-1">
+          <Link href="/hall" className="grid h-11 w-11 place-items-center rounded-full text-3xl text-[#FAF7F2]/80 transition hover:bg-white/10"><span aria-hidden>‹</span><span className="sr-only"><T text="Back to the hall" /></span></Link>
+          <h1 className="truncate font-serif text-3xl font-medium sm:text-5xl">{pet.name}</h1>
+          <ShrineActions pet={pet} />
+        </div>
+        <NameInLatin name={pet.name} latin={pet.name_latin} className="font-serif text-base italic text-[#FAF7F2]/70" />
+        <p className="mt-1 text-sm text-[#FAF7F2]/70">
           {flag} {years}{age ? <> · <T text="{n} yrs" vars={{ n: age }} /></> : null} · <T text={look.label} />
         </p>
 
-        <p className="mt-2 text-sm text-[#FFE2C0]">
+        <p className="mt-0.5 text-xs text-[#FFE2C0]">
           🐾 <T text="{n} visits" vars={{ n: formatCount(pet.visit_count) }} /> · 🌙 <T text={days === 1 ? 'Their first day in the hall' : 'In the hall for {n} days'} vars={{ n: formatCount(days) }} />
         </p>
 
-        {pet.epitaph && (
-          <div className="mx-auto mt-3 max-w-[40ch]">
-            <Translatable text={pet.epitaph} source={{ kind: 'epitaph', id: pet.id }} quote light className="font-serif text-lg italic text-[#FAF7F2]/85" />
-          </div>
-        )}
+        {pet.epitaph && <Epitaph text={pet.epitaph} petId={pet.id} />}
 
         <ShrineClientSection pet={pet} candlesToday={await getCandlesToday(pet.id)} />
         <ChangePhotoButton petId={pet.id} hasPhoto={!!pet.primary_photo_url} />

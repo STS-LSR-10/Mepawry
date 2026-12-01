@@ -179,7 +179,7 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
       {/* 3D shrine cabinet */}
       {/* a VIP pet's cabinet is the big one, like its niche in the VIP pavilion: give it more room */}
       {/* full window width: the 3D view has no visible edge, so the open doors aren't cut off when you zoom in */}
-      <div className={`relative -mx-4 w-[calc(100%+2rem)] sm:mx-0 sm:w-screen [mask-image:linear-gradient(to_bottom,transparent,black_7%,black_93%,transparent)] ${pet.vip_position != null ? 'h-[460px] sm:h-[680px]' : 'h-[360px] sm:h-[540px]'}`}  ref={cabinetRef} data-cabinet aria-label={t("{name}'s shrine, {n} candles lit", { name: pet.name, n: candles })}>
+      <div className={`relative -mx-4 w-[calc(100%+2rem)] sm:mx-0 sm:w-screen [mask-image:linear-gradient(to_bottom,transparent,black_7%,black_93%,transparent)] ${pet.vip_position != null ? 'h-[min(460px,calc(100dvh-20rem))] min-h-[300px] sm:h-[680px]' : 'h-[min(360px,calc(100dvh-20rem))] min-h-[280px] sm:h-[540px]'}`}  ref={cabinetRef} data-cabinet aria-label={t("{name}'s shrine, {n} candles lit", { name: pet.name, n: candles })}>
         <ShrineCabinet pet={shown} candlesToday={candlesToday} flowers={flowers} gifts={gifts.map(g => g.item)} />
         <div className="absolute left-4 top-8 sm:left-[calc(50%-22rem)]"><CornerAlbum pet={pet} onOpen={() => setAlbumOpen(true)} /></div>
       </div>
