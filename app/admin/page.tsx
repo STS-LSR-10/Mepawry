@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Admin — Mepawry', robots: { index: false, follow: false } }
 
 const PERIOD_TH: Record<Period, string> = { day: 'วันนี้', week: '7 วันล่าสุด', month: 'เดือนนี้', year: 'ปีนี้' }
-const KIND_TH: Record<string, string> = { vip: 'ย้ายเข้า VIP', niche: 'ช่อง VIP (ศาลใหม่)', frame: 'กรอบรูป', backdrop: 'ฉากหลัง', gift: 'ของขวัญพิเศษ' }
+const KIND_TH: Record<string, string> = { vip: 'ย้ายเข้า VIP', niche: 'ช่อง VIP (ศาลใหม่)', frame: 'กรอบรูป', backdrop: 'ฉากหลัง', gift: 'ของขวัญพิเศษ', album: 'มุมความทรงจำ', portraits: 'รูปในกรอบ 3 รูป', media: 'มุมความทรงจำ + รูปในกรอบ' }
 const countryName = (cc: string) => {
   if (cc === 'XX') return 'ไม่ทราบประเทศ'
   try { return new Intl.DisplayNames(['th'], { type: 'region' }).of(cc) ?? cc } catch { return cc }

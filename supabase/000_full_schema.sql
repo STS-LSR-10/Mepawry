@@ -348,3 +348,14 @@ grant execute on function visitor_stats(date, date) to service_role;
 alter table pets add column if not exists birth_md text check (birth_md is null or birth_md ~ '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
 alter table pets add column if not exists death_md text check (death_md is null or death_md ~ '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
 
+-- 013: paid shrine media (memory corner, 3 photos in the frame)
+alter table pets add column if not exists portrait_urls text[] not null default '{}';
+alter table pets add column if not exists clip_url text;
+alter table pets add column if not exists clip_seconds real;
+alter table pets add column if not exists album_paid boolean not null default false;
+alter table pets add column if not exists portraits_paid boolean not null default false;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('pet-media', 'pet-media', true, 15000000, array['video/mp4', 'video/quicktime', 'video/webm'])
+on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+

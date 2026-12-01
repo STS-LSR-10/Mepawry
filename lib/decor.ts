@@ -37,6 +37,11 @@ export const VIP_PRICE_THB: number = 99 // moving a pet into the VIP pavilion, o
 export const FRAME_PRICE = 49
 export const PATTERN_FRAME_PRICE = 59
 export const BACKDROP_PRICE = 59
+/** Shrine media, one-time (THB): the memory corner (10 photos + a 20 s clip), 3 photos in the frame, or both */
+export const ALBUM_PRICE = 59
+export const PORTRAITS_PRICE = 29
+export const MEDIA_BUNDLE_PRICE = 79
+export const ALBUM_MAX = 10, PORTRAITS_MAX = 3, CLIP_MAX_SECONDS = 20, CLIP_MAX_BYTES = 15_000_000
 
 const frame = (group: FrameGroup, id: string, name: string, color: string, metalness: number, roughness: number, swatch: string, pattern?: FramePattern): FrameStyle =>
   ({ id, name, price: pattern ? PATTERN_FRAME_PRICE : FRAME_PRICE, group, color, metalness, roughness, pattern, swatch })

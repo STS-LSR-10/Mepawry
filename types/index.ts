@@ -47,6 +47,12 @@ export interface Pet {
   /** Portrait frame style and cabinet backdrop (lib/decor.ts ids); null = the defaults. */
   frame_style?: string | null
   backdrop?: string | null
+  /** paid media: the memory corner (gallery_urls + clip) and up to 2 more photos in the frame (portrait_urls) */
+  album_paid?: boolean
+  portraits_paid?: boolean
+  portrait_urls?: string[]
+  clip_url?: string | null
+  clip_seconds?: number | null
   // เพิ่มเฉพาะ owner view
   edit_token?: string
   edit_token_expires_at?: string

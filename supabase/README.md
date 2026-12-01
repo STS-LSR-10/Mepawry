@@ -15,6 +15,7 @@ SQL files are numbered in the order they were made. Run them in **Supabase → S
 | `010_translations.sql` | Kept translations of epitaphs, guestbook notes and board posts |
 | `011_admin_stats.sql` | Daily visitors and AI usage for the admin page |
 | `012_special_days.sql` | A pet's birthday and passing day (month-day, optional) |
+| `013_media.sql` | Paid memory corner (10 photos + a clip) and 3 photos in the frame |
 
 **Existing database:** run only the numbered files after the last one you ran.
 Every file is safe to run more than once.

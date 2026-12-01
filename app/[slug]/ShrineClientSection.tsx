@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic'
 import { TributeToolbar } from '@/components/shrine/TributeToolbar'
 import { GiftPicker, GiftShelf } from '@/components/shrine/GiftPicker'
 import { VipUpgrade } from '@/components/shrine/VipUpgrade'
+import { AlbumViewer, CornerAlbum, MediaManager, PortraitPager, portraitsOf } from '@/components/shrine/ShrineMedia'
 import type { LeftGift } from '@/lib/gifts'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
@@ -58,7 +59,13 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
   const foldBar = (open: boolean) => { setBarOpen(open); try { localStorage.setItem('pm-bar', open ? 'open' : 'closed') } catch {} }
   // a frame or backdrop being tried on from the gift picker
   const [tryDecor, setTryDecor] = useState<{ kind: 'frame' | 'backdrop'; id: string } | null>(null)
-  const shown = tryDecor ? { ...pet, ...(tryDecor.kind === 'frame' ? { frame_style: tryDecor.id } : { backdrop: tryDecor.id }) } : pet
+  // the photo in the frame: the main one, or one of the extra frame photos (‹ 1/3 ›)
+  const portraits = portraitsOf(pet)
+  const [portraitIdx, setPortraitIdx] = useState(0)
+  const portrait = portraits[Math.min(portraitIdx, portraits.length - 1)] ?? pet.primary_photo_url
+  const [albumOpen, setAlbumOpen] = useState(false)
+  const [mediaOpen, setMediaOpen] = useState(false)
+  const shown = { ...pet, primary_photo_url: portrait, ...(tryDecor && (tryDecor.kind === 'frame' ? { frame_style: tryDecor.id } : { backdrop: tryDecor.id })) }
   const cabinetRef = useRef<HTMLDivElement>(null)
   useEffect(() => { if (tryDecor) cabinetRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, [tryDecor])
   const [gifts, setGifts] = useState<LeftGift[]>([])
@@ -174,7 +181,10 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
       {/* full window width: the 3D view has no visible edge, so the open doors aren't cut off when you zoom in */}
       <div className={`relative -mx-4 w-[calc(100%+2rem)] sm:mx-0 sm:w-screen [mask-image:linear-gradient(to_bottom,transparent,black_7%,black_93%,transparent)] ${pet.vip_position != null ? 'h-[460px] sm:h-[680px]' : 'h-[360px] sm:h-[540px]'}`}  ref={cabinetRef} data-cabinet aria-label={t("{name}'s shrine, {n} candles lit", { name: pet.name, n: candles })}>
         <ShrineCabinet pet={shown} candlesToday={candlesToday} flowers={flowers} gifts={gifts.map(g => g.item)} />
+        <div className="absolute left-4 top-8 sm:left-[calc(50%-22rem)]"><CornerAlbum pet={pet} onOpen={() => setAlbumOpen(true)} /></div>
       </div>
+      <PortraitPager total={portraits.length} index={Math.min(portraitIdx, portraits.length - 1)} onChange={setPortraitIdx} />
+      <AlbumViewer pet={pet} open={albumOpen} onClose={() => setAlbumOpen(false)} />
       <p className="mt-1 rounded-full bg-black/30 px-4 py-1.5 text-sm text-[#FFE2C0]">
         {litToday ? <>🕯️ {t('You lit a candle for {name} today. Come back tomorrow to light another.', { name: pet.name })}</>
           : candles > 0 ? t('Tap 🕯️ to light a candle for {name}', { name: pet.name }) : t('Waiting for their first candle. Will you light it?')}
@@ -183,6 +193,14 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
         <Link href={`/me?edit=${pet.id}`} className="mt-3 rounded-full border border-white/20 px-4 py-1.5 text-xs text-[#FFE2C0] hover:bg-white/10">
           ✏️ {t('Edit or delete this memorial')}
         </Link>
+      )}
+      {isOwner && (
+        <>
+          <button onClick={() => setMediaOpen(true)} className="mt-2 rounded-full border border-white/20 px-4 py-1.5 text-xs text-[#FFE2C0] hover:bg-white/10">
+            📷 {t('Photos and a clip')}
+          </button>
+          <MediaManager pet={pet} open={mediaOpen} onClose={() => setMediaOpen(false)} onChange={setPet} />
+        </>
       )}
       <VipUpgrade pet={pet} isOwner={isOwner} onChange={setPet} />
       <GiftShelf gifts={gifts} petName={pet.name} />

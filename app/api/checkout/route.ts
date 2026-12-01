@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null)
   const kind = body?.kind, petId = String(body?.petId ?? ''), item = String(body?.item ?? '')
   if (kind === 'niche') return nicheCheckout(req, body)
-  if (!['vip', 'frame', 'backdrop', 'gift'].includes(kind) || !/^[0-9a-f-]{36}$/i.test(petId)) {
+  if (!['vip', 'frame', 'backdrop', 'gift', 'album', 'portraits', 'media'].includes(kind) || !/^[0-9a-f-]{36}$/i.test(petId)) {
     return NextResponse.json({ error: 'Something’s missing. Please try again.' }, { status: 400 })
   }
   const pet = await getPetById(petId)
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
     if ((await ownedGifts(user.id)).includes(item)) return NextResponse.json({ error: 'You already own this gift' }, { status: 409 })
   }
   const name = String(body?.name ?? '').trim().slice(0, 40)
-  const purchase: Purchase = kind === 'vip' ? { kind, petId } : kind === 'gift' ? { kind, petId, item, name, userId: user!.id } : { kind, petId, item }
+  const purchase: Purchase = kind === 'vip' || kind === 'album' || kind === 'portraits' || kind === 'media' ? { kind, petId } : kind === 'gift' ? { kind, petId, item, name, userId: user!.id } : { kind, petId, item }
   const price = priceOf(purchase, pet)
   if ('error' in price) return NextResponse.json(price, { status: 400 })
 

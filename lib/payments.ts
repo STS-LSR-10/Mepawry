@@ -2,13 +2,15 @@
 // never taken from the browser), and applying a purchase once Stripe says it's paid (from the webhook).
 
 import Stripe from 'stripe'
-import { BACKDROPS, DEFAULT_BACKDROP, DEFAULT_FRAME, FRAMES, VIP_PRICE_THB, backdropsFor } from '@/lib/decor'
+import { ALBUM_PRICE, BACKDROPS, DEFAULT_BACKDROP, DEFAULT_FRAME, FRAMES, MEDIA_BUNDLE_PRICE, PORTRAITS_PRICE, VIP_PRICE_THB, backdropsFor } from '@/lib/decor'
 import { giftById, giftsFor } from '@/lib/gifts'
 import { db, getPetById, placeInVip, setDecor } from '@/lib/data'
 import type { Pet } from '@/types'
 
 export type Purchase =
   | { kind: 'vip'; petId: string }
+  /** shrine media: the memory corner, 3 photos in the frame, or both */
+  | { kind: 'album' | 'portraits' | 'media'; petId: string }
   | { kind: 'frame' | 'backdrop'; petId: string; item: string }
   | { kind: 'gift'; petId: string; item: string; name: string; userId?: string } // userId: missing on gifts bought before they were kept
   /** a VIP niche bought before the shrine exists: the shrine is made after paying (POST /api/pets with vipSession) */
@@ -28,6 +30,12 @@ export function priceOf(p: Purchase, pet: Pet): { name: string; thb: number } | 
     case 'vip':
       if (pet.vip_position != null) return { error: 'Already in the VIP pavilion' }
       return { name: `VIP pavilion · ${pet.name}`, thb: VIP_PRICE_THB }
+    case 'album':
+      return pet.album_paid ? { error: 'Already bought' } : { name: `Memory corner · ${pet.name}`, thb: ALBUM_PRICE }
+    case 'portraits':
+      return pet.portraits_paid ? { error: 'Already bought' } : { name: `3 photos in the frame · ${pet.name}`, thb: PORTRAITS_PRICE }
+    case 'media':
+      return pet.album_paid || pet.portraits_paid ? { error: 'Already bought' } : { name: `Memory corner + 3 photos in the frame · ${pet.name}`, thb: MEDIA_BUNDLE_PRICE }
     case 'frame': {
       const f = FRAMES.find(x => x.id === p.item && x.id !== DEFAULT_FRAME)
       return f ? { name: `Frame “${f.name}” · ${pet.name}`, thb: f.price } : { error: 'Unknown frame' }
@@ -49,7 +57,7 @@ export function purchaseFrom(meta: Stripe.Metadata | null): Purchase | null {
   const { kind, petId, item = '', name = '', userId, floor, position } = meta ?? {}
   if (kind === 'niche' && userId && floor && position) return { kind, userId, floor, position }
   if (!petId) return null
-  if (kind === 'vip') return { kind, petId }
+  if (kind === 'vip' || kind === 'album' || kind === 'portraits' || kind === 'media') return { kind, petId }
   if (kind === 'frame' || kind === 'backdrop') return { kind, petId, item }
   if (kind === 'gift') return { kind, petId, item, name, ...(userId && { userId }) }
   return null
@@ -66,6 +74,11 @@ export async function fulfil(p: Purchase, sessionId: string): Promise<void> {
       const r = await placeInVip(p.petId)
       // shortcut: if the pavilion filled up between paying and now, this needs a manual refund; checkout checks for room first
       if ('error' in r && r.error !== 'Memorial not found') throw new Error(r.error)
+      return
+    }
+    case 'album': case 'portraits': case 'media': {
+      const { error } = await db().from('pets').update({ ...(p.kind !== 'portraits' && { album_paid: true }), ...(p.kind !== 'album' && { portraits_paid: true }) }).eq('id', p.petId)
+      if (error) throw new Error(error.message)
       return
     }
     case 'frame': case 'backdrop':

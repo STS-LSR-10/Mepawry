@@ -43,11 +43,13 @@ export async function storePhoto(petId: string, dataUrl: string): Promise<string
   return bucket.getPublicUrl(path).data.publicUrl
 }
 
-/** Deletes every photo stored under a pet's folder. */
+/** Deletes every photo and clip stored under a pet's folder. */
 async function removeFolder(petId: string) {
-  const bucket = db().storage.from('pet-photos')
-  const { data: files } = await bucket.list(petId)
-  if (files?.length) await bucket.remove(files.map(f => `${petId}/${f.name}`))
+  for (const name of ['pet-photos', 'pet-media']) {
+    const bucket = db().storage.from(name)
+    const { data: files } = await bucket.list(petId)
+    if (files?.length) await bucket.remove(files.map(f => `${petId}/${f.name}`))
+  }
 }
 
 // ── Pets ──
