@@ -278,7 +278,7 @@ function Cabinet({ d, pet, candlesToday, flowers, gifts, low }: { d: Dims; pet: 
       {shelved.map(({ id, n, size, fit, at }) =>
         <GiftSprite key={`${id}${n}`} emoji={giftById(id)?.emoji ?? '🎁'} img={giftById(id)?.img} at={at} count={n} size={size} fit={fit} />)}
       <FlowerVase at={[-d.ITEM_X, FLOOR + 0.024, 0.02]} stems={5 + Math.min(flowers, 7)} />
-      <PillarCandle at={[d.ITEM_X, FLOOR + 0.024, 0.02]} today={candlesToday} glow={glow} m={m} low={low} />
+      <PillarCandle at={[d.ITEM_X, FLOOR + 0.024, 0.02]} today={candlesToday} glow={glow} m={m} low={low} soft={!!grand} />
       <group position={[0, FLOOR + 0.024, 0.1]}>
         {[-0.28, 0.28].map(x => <mesh key={x} position={[x, 0.03, 0]} material={m.gold}><boxGeometry args={[0.05, 0.06, 0.05]} /></mesh>)}
         {/* a big brass plate, leaning back a little: the name, and their flag and years */}

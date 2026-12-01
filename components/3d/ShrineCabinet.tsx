@@ -281,7 +281,8 @@ function Flame({ at, size = 1 }: { at: V3; size?: number }) {
 const CANDLE_MAX_STEPS = 6
 
 /** One pillar candle on a brass dish. Each candle lit in the last 24 hours makes it a little taller, up to a cap. */
-export function PillarCandle({ at, today, glow, m, low }: { at: V3; today: number; glow: Texture; m: Mats; low: boolean }) {
+/** `soft`: a gentler glow, for a pale (ivory) case where the full one washes the flame out. */
+export function PillarCandle({ at, today, glow, m, low, soft = false }: { at: V3; today: number; glow: Texture; m: Mats; low: boolean; soft?: boolean }) {
   const target = 0.14 + 0.035 * Math.min(Math.max(today, 0), CANDLE_MAX_STEPS)
   const body = useRef<Mesh>(null!)
   const top = useRef<Group>(null!)
@@ -293,7 +294,7 @@ export function PillarCandle({ at, today, glow, m, low }: { at: V3; today: numbe
     body.current.position.y = 0.02 + h.current / 2
     top.current.position.y = 0.02 + h.current
     const t = clock.elapsedTime
-    if (light.current) light.current.intensity = 1.5 + Math.sin(t * 9) * 0.25 + Math.sin(t * 23) * 0.15
+    if (light.current) light.current.intensity = (soft ? 0.6 : 1) * (1.5 + Math.sin(t * 9) * 0.25 + Math.sin(t * 23) * 0.15)
   })
   const lit = today > 0
   return (
@@ -301,14 +302,14 @@ export function PillarCandle({ at, today, glow, m, low }: { at: V3; today: numbe
       <mesh position={[0, 0.01, 0]} material={m.brass}><cylinderGeometry args={[0.1, 0.085, 0.02, 28]} /></mesh>
       <mesh ref={body}>
         <cylinderGeometry args={[0.055, 0.058, 1, 28]} />
-        <meshStandardMaterial color="#F7ECDA" emissive="#FF9A40" emissiveIntensity={lit ? 0.18 : 0} roughness={0.75} />
+        <meshStandardMaterial color="#F7ECDA" emissive="#FF9A40" emissiveIntensity={lit ? (soft ? 0.08 : 0.18) : 0} roughness={0.75} />
       </mesh>
       <group ref={top}>
         <mesh position={[0, 0.012, 0]}><cylinderGeometry args={[0.002, 0.002, 0.025]} /><meshBasicMaterial color="#2A1A10" /></mesh>
         {lit && (
           <>
             <Flame at={[0, 0.045, 0]} />
-            {!low && <Halo glow={glow} at={[0, 0.04, 0.02]} size={0.55} color="#FFA850" />}
+            {!low && <Halo glow={glow} at={[0, 0.04, 0.02]} size={soft ? 0.32 : 0.55} color="#FFA850" opacity={soft ? 0.45 : 0.8} />}
             <pointLight ref={light} position={[0, 0.1, 0.05]} distance={2.2} decay={1.6} color="#FFAA55" />
           </>
         )}
