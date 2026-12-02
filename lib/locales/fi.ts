@@ -776,7 +776,7 @@ const t: string[] = [
   "Kiitetty",
   "Kiitä",
   "Perhe kiittää",
-  "Hyllyt ovat täynnä. Tämä lahja korvaa vanhimman.",
+  "Muistopaikalla ei ole enää tilaa. Mitään ei voi lisätä juuri nyt.",
   "Kukka",
   "Kirsikankukka",
   "Valkoinen ruusu",
@@ -790,5 +790,8 @@ const t: string[] = [
   "Yksi kukka päivässä. Kaikki kukat menevät samaan maljakkoon.",
   "Se on nyt maljakossa muiden tuomien kukkien kanssa.",
   "Olet jo laittanut kukan maljakkoon tänään. Voit lisätä toisen huomenna.",
+  "Ota pois",
+  "Otetaan pois…",
+  "Nyt muistopaikalla · voit ottaa sen pois milloin vain",
 ]
 export default t

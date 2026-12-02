@@ -776,7 +776,7 @@ const t: string[] = [
   "Poděkováno",
   "Poděkovat",
   "Rodina děkuje",
-  "Police jsou plné. Tento dárek nahradí ten nejstarší.",
+  "U jeho svatyně už není místo. Teď už nic dalšího přidat nejde.",
   "Květina",
   "Třešňový květ",
   "Bílá růže",
@@ -790,5 +790,8 @@ const t: string[] = [
   "Jedna květina denně. Všechny květiny jdou do stejné vázy.",
   "Už je ve váze, s květinami od ostatních.",
   "Dnes jste už květinu do vázy dali. Další můžete přidat zítra.",
+  "Sundat",
+  "Sundávám…",
+  "Teď je u svatyně · sundat ho můžete kdykoli",
 ]
 export default t

@@ -776,7 +776,7 @@ const t: string[] = [
   "Remercié",
   "Remercier",
   "La famille vous remercie",
-  "Les étagères sont pleines. Ce cadeau prendra la place du plus ancien.",
+  "Il n’y a plus de place près de son sanctuaire. Rien d’autre ne peut être ajouté pour l’instant.",
   "Une fleur",
   "Fleur de cerisier",
   "Rose blanche",
@@ -790,5 +790,8 @@ const t: string[] = [
   "Une fleur par jour. Toutes les fleurs vont dans le même vase.",
   "Elle est dans le vase, avec les fleurs laissées par les autres.",
   "Vous avez déjà mis une fleur dans le vase aujourd’hui. Vous pourrez en ajouter une autre demain.",
+  "Le retirer",
+  "Retrait…",
+  "Près de son sanctuaire maintenant · vous pouvez le retirer à tout moment",
 ]
 export default t

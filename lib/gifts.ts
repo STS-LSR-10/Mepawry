@@ -99,7 +99,8 @@ export interface LeftGift {
 }
 
 /** Where a gift stands in the cabinet, by its real size: small ones 3 to a shelf, medium 2 to a shelf, large on the
- *  floor beside the portrait, the wreath hung over the portrait, the stocking hung under a shelf. Free or bought doesn't matter. */
+ *  floor beside the portrait, the wreath hung over the portrait, the stocking hung under a shelf; when the shelves are
+ *  full, small and medium ones stand on the floor behind the name plate. Free or bought doesn't matter. */
 export type GiftPlace = 's' | 'm' | 'l' | 'top' | 'hang'
 const PLACE: Record<string, GiftPlace> = {
   ...Object.fromEntries(['tree', 'snowman', 'reindeer', 'sleigh', 'kadomatsu', 'bouquet', 'roses', 'sunflowers', 'tulips', 'daisies', 'balloons', 'lotus'].map(id => [id, 'l'])),
@@ -118,10 +119,12 @@ export interface ShelfLayout {
   shelves: { side: -1 | 1; row: number; items: (readonly [string, number, 's' | 'm'])[] }[]
   /** on the floor beside the portrait: slot 0 nearest the portrait; hung ones hang from the lowest shelf over that slot */
   floor: { side: -1 | 1; slot: number; id: string; n: number; hang: boolean }[]
+  /** on the floor behind the name plate, left to right */
+  back: { slot: number; id: string; n: number }[]
   top: Kind | null
-  /** kinds left over (no room): leaving a new kind now pushes the oldest off */
+  /** kinds left over: no room for them (only when a bought gift arrives after the shrine filled up) */
   hidden: Kind[]
-  /** Leaving `id` now would push an older kind off (a kind already there just counts up). */
+  /** There's no room left for `id` (a kind already there just counts up, so it always fits). */
   fullFor: (id: string) => boolean
 }
 
@@ -133,7 +136,8 @@ export function shelfLayout(items: string[], vip: boolean): ShelfLayout {
   const room = shelves.map(() => 3)
   // floor slots, inner ones first (right side first: the candle side is less crowded)
   const slots = Array.from({ length: perSide }, (_, slot) => [1, -1].map(side => ({ side: side as -1 | 1, slot }))).flat()
-  const floor: ShelfLayout['floor'] = [], hidden: Kind[] = []
+  const floor: ShelfLayout['floor'] = [], back: ShelfLayout['back'] = [], hidden: Kind[] = []
+  const backSlots = vip ? 3 : 2
   let top: Kind | null = null
   const shelve = ([id, n]: Kind, w: 's' | 'm') => {
     const i = room.findIndex(r => r >= WIDTH[w])
@@ -148,10 +152,12 @@ export function shelfLayout(items: string[], vip: boolean): ShelfLayout {
       const at = p === 'hang' ? slots.length - 1 : 0
       if (slots.length) { const s = slots.splice(at, 1)[0]; floor.push({ ...s, id: k[0], n: k[1], hang: p === 'hang' }); continue }
     }
-    if (!shelve(k, p === 's' ? 's' : 'm')) hidden.push(k)
+    if (shelve(k, p === 's' ? 's' : 'm')) continue
+    if (p !== 'top' && back.length < backSlots) { back.push({ slot: back.length, id: k[0], n: k[1] }); continue }
+    hidden.push(k)
   }
   return {
-    shelves, floor, top, hidden,
+    shelves, floor, back, top, hidden,
     fullFor: id => !kinds.some(([k]) => k === id) && shelfLayout([id, ...items], vip).hidden.length > 0,
   }
 }

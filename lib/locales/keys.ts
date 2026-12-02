@@ -778,7 +778,7 @@ export const KEYS = [
   "Thanked",
   "Thank",
   "Thanked by the family",
-  "The shelves are full. This gift will take the place of the oldest one.",
+  "There’s no room left by their shrine. Nothing more can be added for now.",
   "A flower",
   "Cherry blossom",
   "White rose",
@@ -792,4 +792,7 @@ export const KEYS = [
   "One flower a day. Every flower goes into the same vase.",
   "It’s in the vase now, with the flowers others have left.",
   "You’ve put a flower in the vase today. You can add another tomorrow.",
+  "Take it off",
+  "Taking off…",
+  "By their shrine now · take it off any time",
 ] as const

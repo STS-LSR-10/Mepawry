@@ -776,7 +776,7 @@ const t: string[] = [
   "Megköszönve",
   "Köszönöm",
   "A család köszöni",
-  "A polcok megteltek. Ez az ajándék a legrégebbi helyére kerül.",
+  "Nincs több hely az emlékhelynél. Most már semmit nem lehet hozzáadni.",
   "Egy virág",
   "Cseresznyevirág",
   "Fehér rózsa",
@@ -790,5 +790,8 @@ const t: string[] = [
   "Naponta egy virág. Minden virág ugyanabba a vázába kerül.",
   "Már a vázában van, a többiek virágai mellett.",
   "Ma már tettél virágot a vázába. Holnap tehetsz még egyet.",
+  "Levétel",
+  "Levétel…",
+  "Most az emlékhelynél van · bármikor leveheted",
 ]
 export default t

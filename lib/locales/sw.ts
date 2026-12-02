@@ -776,7 +776,7 @@ const t: string[] = [
   "Imeshukuriwa",
   "Shukuru",
   "Familia inakushukuru",
-  "Rafu zimejaa. Zawadi hii itachukua nafasi ya ile ya zamani zaidi.",
+  "Hakuna nafasi tena kando ya kumbukumbu yake. Hakuna kinachoweza kuongezwa kwa sasa.",
   "Ua moja",
   "Ua la cheri",
   "Waridi jeupe",
@@ -790,5 +790,8 @@ const t: string[] = [
   "Ua moja kwa siku. Maua yote yanaingia kwenye chombo kimoja.",
   "Sasa liko kwenye chombo, pamoja na maua ya wengine.",
   "Umeshaweka ua kwenye chombo leo. Unaweza kuongeza jingine kesho.",
+  "Ondoa",
+  "Inaondolewa…",
+  "Iko kwenye kumbukumbu sasa · unaweza kuiondoa wakati wowote",
 ]
 export default t

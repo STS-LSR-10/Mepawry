@@ -4,7 +4,7 @@
 // model yet still show as their emoji (GiftSprite).
 
 import { useEffect, useMemo } from 'react'
-import { Color, Group, InstancedMesh, Mesh, MeshStandardMaterial, Object3D, SphereGeometry, CylinderGeometry, ExtrudeGeometry, Shape } from 'three'
+import { Box3, Color, Group, Vector3, InstancedMesh, Mesh, MeshStandardMaterial, Object3D, SphereGeometry, CylinderGeometry, ExtrudeGeometry, Shape } from 'three'
 import { giftById } from '@/lib/gifts'
 import { buildFir, disposeAll } from './sanctuary/WinterPlaza'
 import { GiftSprite } from './ShrineCabinet'
@@ -60,17 +60,22 @@ function buildTree() {
 
 const MODELS: Record<string, () => Group> = { tree: buildTree, ...CHRISTMAS_MODELS }
 
-function Model({ build, at, size }: { build: () => Group; at: V3; size: number }) {
+/**
+ * A model on a gift's spot: its foot where the sprite's picture would stand, as tall as the picture unless that would
+ * make it wider than `fit` of its size or deeper than `deep` (so it never pokes through a wall or off a shelf).
+ */
+function Model({ build, at, size, fit, deep }: { build: () => Group; at: V3; size: number; fit: number; deep: number }) {
   const g = useMemo(build, [build])
   useEffect(() => () => disposeAll(g), [g])
-  // the sprite's picture stands on its bottom edge: put the model's foot there, about as tall as the picture
-  return <primitive object={g} position={[at[0], at[1] - size / 2, at[2]]} scale={size * 0.95} />
+  const box = useMemo(() => new Box3().setFromObject(g).getSize(new Vector3()), [g]) // models are 1 tall (or less), centred
+  const k = Math.min(size * 0.95, (size * fit) / box.x, deep / box.z)
+  return <primitive object={g} position={[at[0], at[1] - size / 2, at[2]]} scale={k} />
 }
 
 /** A gift in the shrine: its 3D model where there is one, its picture otherwise. */
-export function GiftItem({ id, at, size, fit }: { id: string; at: V3; size?: number; fit?: number }) {
+export function GiftItem({ id, at, size = 0.22, fit = 1, deep = 0.4 }: { id: string; at: V3; size?: number; fit?: number; deep?: number }) {
   const build = MODELS[id]
-  if (build) return <Model build={build} at={at} size={size ?? 0.22} />
+  if (build) return <Model build={build} at={at} size={size} fit={fit} deep={deep} />
   const gift = giftById(id)
   return <GiftSprite emoji={gift?.emoji ?? '🎁'} img={gift?.img} at={at} size={size} fit={fit} />
 }

@@ -33,13 +33,15 @@ const TABS: { id: Tab; emoji: string; label: string; hint: string }[] = [
   { id: 'backdrops', emoji: '🌄', label: 'Backdrops', hint: 'A new scene behind their portrait. It stays for good.' },
 ]
 
-export function GiftPicker({ open, onClose, pet, shelf, onLeft, onDecor, onPreview }: {
+export function GiftPicker({ open, onClose, pet, shelf, onLeft, onTakenOff, onDecor, onPreview }: {
   open: boolean
   /** The gifts on the shrine now (item ids, newest first), to warn when the shelves are full */
   shelf: string[]
   onClose: () => void
   pet: Pet
   onLeft: (gift: LeftGift) => void
+  /** A bought gift of yours was taken off this shrine (item id) */
+  onTakenOff: (item: string) => void
   /** A frame or backdrop was applied: the updated memorial */
   onDecor: (pet: Pet) => void
   /** Try a frame or backdrop on the cabinet before giving it (null: back to what it has) */
@@ -51,11 +53,13 @@ export function GiftPicker({ open, onClose, pet, shelf, onLeft, onDecor, onPrevi
   const admin = !!user?.isAdmin, owner = !!user && user.id === pet.owner_id
   const signedIn = !!user && !user.isAnonymous
   const [owned, setOwned] = useState<string[]>([])
+  // the bought gifts of yours showing at this shrine now: you can take them off, and put them back, any time
+  const [here, setHere] = useState<string[]>([])
   const [needLogin, setNeedLogin] = useState(false)
   useEffect(() => {
-    if (!open || !signedIn) { setOwned([]); return }
-    fetch('/api/gifts?owned', { cache: 'no-store' }).then(r => r.json()).then(d => setOwned(d.owned ?? [])).catch(() => {})
-  }, [open, signedIn, user?.id])
+    if (!open || !signedIn) { setOwned([]); setHere([]); return }
+    fetch(`/api/gifts?owned&petId=${encodeURIComponent(petId)}`, { cache: 'no-store' }).then(r => r.json()).then(d => { setOwned(d.owned ?? []); setHere(d.here ?? []) }).catch(() => {})
+  }, [open, signedIn, user?.id, petId])
   useEffect(() => { if (signedIn) setNeedLogin(false) }, [signedIn])
   const pay = async (body: Parameters<typeof startCheckout>[0]) => { setSending(true); setError(''); const e = await startCheckout(body); if (e) { setError(t(e)); setSending(false) } }
   const [tab, setTab] = useState<Tab>('food')
@@ -84,12 +88,25 @@ export function GiftPicker({ open, onClose, pet, shelf, onLeft, onDecor, onPrevi
     } catch { /* private mode: the server still enforces it */ }
   }, [open, petId])
 
+  const takeOff = async () => {
+    if (!picked || sending) return
+    setSending(true); setError('')
+    const res = await fetch('/api/gifts', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ petId, item: picked.id }) }).catch(() => null)
+    setSending(false)
+    if (res?.ok) { setHere(h => h.filter(x => x !== picked.id)); onTakenOff(picked.id) }
+    else setError(t((await res?.json().catch(() => null))?.error ?? 'That didn’t go through. Please try again.'))
+  }
+
   const cat = TABS.find(c => c.id === tab)!
   const isDecor = tab === 'frames' || tab === 'backdrops'
   const items = isDecor ? [] : giftsFor(tab)
   const seasonal = SEASONS.map(s => ({ ...s, items: items.filter(i => i.season === s.id) })).filter(s => s.items.length)
   const yearRound = items.filter(i => !i.season)
   const waiting = nextAt !== null && Date.parse(nextAt) > Date.now()
+  const onHere = !!picked?.price && here.includes(picked.id)
+  // no room for a new kind: bought gifts can't be given or paid for here; a free one still tries, since it may take
+  // the place of your own earlier free gift (the server decides)
+  const noRoom = !!picked && shelfLayout(shelf, pet.vip_position != null).fullFor(picked.id)
 
   const applyDecor = async () => {
     if (!decor || !admin || sending) return
@@ -117,7 +134,7 @@ export function GiftPicker({ open, onClose, pet, shelf, onLeft, onDecor, onPrevi
     setSending(false)
     const d = await res?.json().catch(() => null)
     if (res?.status === 201 && mine) {
-      setSent(picked); setPicked(null); onLeft(d.gift)
+      setSent(picked); setPicked(null); setHere(h => [...h, picked.id]); onLeft(d.gift)
     } else if (res?.status === 201) {
       const next = new Date(Date.now() + FREE_GIFT_COOLDOWN_DAYS * 86_400_000).toISOString()
       try { localStorage.setItem(waitKey(petId), next) } catch {}
@@ -234,8 +251,8 @@ export function GiftPicker({ open, onClose, pet, shelf, onLeft, onDecor, onPrevi
           {/* Footer: what you're about to leave */}
           <div className="sticky bottom-0 -mx-6 -mb-6 mt-4 border-t border-[#EFE4D4] bg-[#FFFBF5]/95 px-6 pb-6 pt-4 backdrop-blur">
             {error && <p className="mb-2 text-center text-xs text-[#C0392B]">{error}</p>}
-            {!isDecor && picked && (picked.price || !waiting) && shelfLayout(shelf, pet.vip_position != null).fullFor(picked.id) && (
-              <p className="mb-2 rounded-xl bg-[#FFF1DC] px-3 py-2 text-center text-xs text-[#8A5A1F]">🧺 {t('The shelves are full. This gift will take the place of the oldest one.')}</p>
+            {!isDecor && picked && !onHere && (picked.price || !waiting) && noRoom && (
+              <p className="mb-2 rounded-xl bg-[#FFF1DC] px-3 py-2 text-center text-xs text-[#8A5A1F]">🧺 {t('There’s no room left by their shrine. Nothing more can be added for now.')}</p>
             )}
             {isDecor ? (
               decor ? (
@@ -246,16 +263,22 @@ export function GiftPicker({ open, onClose, pet, shelf, onLeft, onDecor, onPrevi
               ) : (
                 <p className="py-3 text-center text-sm text-[#8E8278]">{t('Tap one to see it up close')}</p>
               )
+            ) : picked && onHere ? (
+              <FooterRow icon={<GiftIcon gift={picked} />} title={t(picked.name)} sub={t('By their shrine now · take it off any time')}>
+                <button onClick={takeOff} disabled={sending} className="rounded-2xl border border-[#E8DFD6] bg-white px-5 py-3 text-sm font-semibold text-[#2A1E17] hover:bg-[#FAF3E8] disabled:opacity-60">
+                  {sending ? t('Taking off…') : t('Take it off')}
+                </button>
+              </FooterRow>
             ) : picked?.price && owned.includes(picked.id) ? (
               <FooterRow icon={<GiftIcon gift={picked} />} title={t(picked.name)} sub={`${t('Owned')} · ${t('stays {n} days with your name', { n: SPECIAL_GIFT_SHOWS_DAYS })}`}>
-                <button onClick={send} disabled={sending} className="rounded-2xl bg-[#D9823B] px-5 py-3 text-sm font-semibold text-white shadow-md hover:bg-[#C67129] disabled:opacity-60">
+                <button onClick={send} disabled={sending || noRoom} className="rounded-2xl bg-[#D9823B] px-5 py-3 text-sm font-semibold text-white shadow-md hover:bg-[#C67129] disabled:opacity-60">
                   {sending ? t('Leaving…') : t('Give it')}
                 </button>
               </FooterRow>
             ) : picked?.price ? (
               <FooterRow icon={<GiftIcon gift={picked} />} title={t(picked.name)} sub={`฿${picked.price} · ${t('yours to keep, give it at any shrine')}`}>
                 {signedIn ? (
-                  <button onClick={() => pay({ kind: 'gift', petId, item: picked.id, name: getVisitor().name })} disabled={sending} className="rounded-2xl bg-[#D9823B] px-4 py-3 text-xs font-semibold text-white shadow-md hover:bg-[#C67129] disabled:opacity-60">
+                  <button onClick={() => pay({ kind: 'gift', petId, item: picked.id, name: getVisitor().name })} disabled={sending || noRoom} className="rounded-2xl bg-[#D9823B] px-4 py-3 text-xs font-semibold text-white shadow-md hover:bg-[#C67129] disabled:opacity-60">
                     {sending ? t('Opening payment…') : t('Pay ฿{n}', { n: picked.price })}
                   </button>
                 ) : (

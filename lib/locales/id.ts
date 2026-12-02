@@ -776,7 +776,7 @@ const t: string[] = [
   "Sudah berterima kasih",
   "Terima kasih",
   "Keluarga berterima kasih",
-  "Raknya sudah penuh. Hadiah ini akan menggantikan yang paling lama.",
+  "Sudah tidak ada tempat di dekat altarnya. Untuk sementara tidak bisa menambah lagi.",
   "Sekuntum bunga",
   "Bunga sakura",
   "Mawar putih",
@@ -790,5 +790,8 @@ const t: string[] = [
   "Satu bunga sehari. Semua bunga masuk ke vas yang sama.",
   "Bunganya sudah di vas, bersama bunga dari yang lain.",
   "Kamu sudah menaruh bunga di vas hari ini. Besok kamu bisa menambah lagi.",
+  "Lepaskan",
+  "Melepas…",
+  "Sudah di dekat altarnya · bisa dilepas kapan saja",
 ]
 export default t

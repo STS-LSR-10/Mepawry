@@ -776,7 +776,7 @@ const t: string[] = [
   "Bedankt",
   "Danken",
   "Die Familie dankt dir",
-  "Die Regale sind voll. Dieses Geschenk ersetzt das älteste.",
+  "Am Schrein ist kein Platz mehr. Im Moment kann nichts mehr hinzugefügt werden.",
   "Eine Blume",
   "Kirschblüte",
   "Weiße Rose",
@@ -790,5 +790,8 @@ const t: string[] = [
   "Eine Blume pro Tag. Alle Blumen kommen in dieselbe Vase.",
   "Sie steht jetzt in der Vase, bei den Blumen der anderen.",
   "Du hast heute schon eine Blume in die Vase gestellt. Morgen kannst du eine weitere hinzufügen.",
+  "Wegnehmen",
+  "Wird weggenommen…",
+  "Jetzt am Schrein · jederzeit wieder wegnehmbar",
 ]
 export default t

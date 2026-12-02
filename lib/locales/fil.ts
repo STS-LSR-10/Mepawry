@@ -776,7 +776,7 @@ const t: string[] = [
   "Napasalamatan",
   "Magpasalamat",
   "Nagpapasalamat ang pamilya",
-  "Puno na ang mga istante. Papalitan ng regalong ito ang pinakaluma.",
+  "Wala nang puwang sa tabi ng kanilang dambana. Hindi na muna makakapagdagdag.",
   "Isang bulaklak",
   "Cherry blossom",
   "Puting rosas",
@@ -790,5 +790,8 @@ const t: string[] = [
   "Isang bulaklak bawat araw. Lahat ng bulaklak ay napupunta sa iisang plorera.",
   "Nasa plorera na ito, kasama ng mga bulaklak na iniwan ng iba.",
   "Naglagay ka na ng bulaklak sa plorera ngayong araw. Makakapagdagdag ka ulit bukas.",
+  "Alisin",
+  "Inaalis…",
+  "Nasa dambana na ngayon · puwede mo itong alisin anumang oras",
 ]
 export default t

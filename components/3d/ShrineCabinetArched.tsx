@@ -15,7 +15,7 @@ import { Color, ExtrudeGeometry, MeshPhysicalMaterial, MeshStandardMaterial, Sha
 import { glowTexture, moonTexture, nameplateTexture, petTexture, plaqueTexture } from './textures'
 import { microMap } from './look'
 import { useContextLossRecovery, useQuality } from './quality'
-import { giftById, shelfLayout } from '@/lib/gifts'
+import { placeOf, giftById, shelfLayout } from '@/lib/gifts'
 import { DEFAULT_BACKDROP, frameById, type FrameStyle } from '@/lib/decor'
 import { DEFAULT_FRAME_TILE, FRAME_TILE, framePatternTexture } from './frameTextures'
 import { backdropTexture } from './backdrops'
@@ -47,8 +47,11 @@ function dimsFor(vip: boolean) {
     SHELF_Y: vip ? [0.62, 0.12, -0.38] : [0.38, -0.18], SHELF_X: vip ? 1.07 : 0.78, SHELF_W: vip ? 0.6 : 0.5,
     // gift sizes: small 3 to a shelf, medium 2, large on the floor nearly as tall as the gap up to the lowest shelf
     GIFT: { s: vip ? 0.34 : 0.28, m: vip ? 0.48 : 0.44, l: vip ? 0.76 : 0.68, top: vip ? 0.36 : 0.3, unit: (vip ? 0.6 : 0.5) / 3, tag: vip ? 1.2 : 1 },
-    // floor spots beside the portrait, nearest it first: [x from the middle, z]
-    FLOOR_SPOT: vip ? [[0.9, -0.05], [1.22, -0.16]] : [[0.78, -0.1]],
+    // floor spots beside the portrait, nearest it first: [x from the middle, z, widest a gift there may be] — the
+    // outer edge stays inside the side wall (the opening's half-width less a margin)
+    FLOOR_SPOT: vip ? [[0.98, 0.02, 0.5], [1.12, -0.24, 0.5]] : [[0.74, -0.06, 0.46]],
+    // behind the name plate, left to right: [x, widest]
+    BACK_SPOT: vip ? [[-0.42, 0.36], [0, 0.36], [0.42, 0.36]] : [[-0.27, 0.34], [0.27, 0.34]],
     PORTRAIT: vip ? 1.5 : 1, PORTRAIT_Y: vip ? 0.18 : 0.16, ITEM_X: vip ? 0.8 : 0.6,
     DOOR_HALF: OPEN.half + 0.1, // each door: hinged halfway across the side frame, so it covers it and opens wide of the opening
   }
@@ -217,7 +220,8 @@ function Cabinet({ d, pet, candlesToday, flowers, vase, gifts, low }: { d: Dims;
   // every gift kind left, placed by its size (lib/gifts.ts shelfLayout): shelves, the floor, hung up
   const layout = shelfLayout(gifts, !!vip)
   const G = d.GIFT
-  type Placed = { id: string; n: number; size: number; fit: number; at: V3; tag: V3 }
+  // fit: how wide a gift may be, as a share of its size; deep: how deep (the shelves are 0.42)
+  type Placed = { id: string; n: number; size: number; fit: number; deep?: number; at: V3; tag: V3 }
   const placed: Placed[] = [
     ...layout.shelves.flatMap(({ side, row, items }) => {
       const y = SHELF_Y[row], units = items.reduce((a, [, , w]) => a + (w === 's' ? 1 : 1.5), 0)
@@ -226,16 +230,20 @@ function Cabinet({ d, pet, candlesToday, flowers, vase, gifts, low }: { d: Dims;
         const u = (w === 's' ? 1 : 1.5) * G.unit, size = G[w]
         x += u
         const cx = x - u / 2
-        return { id, n, size, fit: Math.min(1, (u * 0.9) / size), at: [cx, y + 0.02 + size * 0.48, BACK + 0.2] as V3, tag: [cx, y + 0.045, BACK + 0.42] as V3 }
+        return { id, n, size, fit: Math.min(1, (u * 0.9) / size), deep: 0.42, at: [cx, y + 0.02 + size * 0.48, BACK + 0.2] as V3, tag: [cx, y + 0.045, BACK + 0.42] as V3 }
       })
     }),
     ...layout.floor.map(({ side, slot, id, n, hang }) => {
-      const [fx, fz] = d.FLOOR_SPOT[slot], x = side * fx
+      const [fx, fz, wide] = d.FLOOR_SPOT[slot], x = side * fx
       if (hang) { // hung from the front of the lowest shelf
         const top = SHELF_Y[SHELF_Y.length - 1] - 0.02
         return { id, n, size: G.m, fit: 0.8, at: [x, top - G.m * 0.5, BACK + 0.4] as V3, tag: [x, top - G.m - 0.02, BACK + 0.42] as V3 }
       }
-      return { id, n, size: G.l, fit: 0.8, at: [x, FLOOR + 0.02 + G.l * 0.48, fz] as V3, tag: [x, FLOOR + 0.05, fz + 0.12] as V3 }
+      return { id, n, size: G.l, fit: wide / G.l, deep: 0.42, at: [x, FLOOR + 0.02 + G.l * 0.48, fz] as V3, tag: [x, FLOOR + 0.05, fz + 0.12] as V3 }
+    }),
+    ...layout.back.map(({ slot, id, n }) => {
+      const [x, wide] = d.BACK_SPOT[slot], z = d.FRONT - 0.24, size = placeOf(id) === 's' ? G.s : G.m // just behind the name plate
+      return { id, n, size, fit: Math.min(1, wide / size), deep: 0.26, at: [x, FLOOR + 0.02 + size * 0.48, z] as V3, tag: [x, FLOOR + 0.05, z + 0.12] as V3 }
     }),
     ...(layout.top ? [{ id: layout.top[0], n: layout.top[1], size: G.top, fit: 1, at: [0, SPRING + OPEN.rise * 0.42, BACK + 0.12] as V3, tag: [0, SPRING + OPEN.rise * 0.42 - G.top * 0.55, BACK + 0.14] as V3 }] : []),
   ]
@@ -297,9 +305,9 @@ function Cabinet({ d, pet, candlesToday, flowers, vase, gifts, low }: { d: Dims;
         </group>
       )))}
       {/* one of each kind, where its size puts it, with a tag for how many were left */}
-      {placed.map(({ id, n, size, fit, at, tag }) => (
+      {placed.map(({ id, n, size, fit, deep, at, tag }) => (
         <group key={id}>
-          <GiftItem id={id} at={at} size={size} fit={fit} />
+          <GiftItem id={id} at={at} size={size} fit={fit} deep={deep} />
           {n > 1 && <CountTag n={n} at={tag} scale={G.tag} />}
         </group>
       ))}

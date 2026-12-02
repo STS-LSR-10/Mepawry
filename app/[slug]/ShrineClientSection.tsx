@@ -97,14 +97,17 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
     return () => clearTimeout(id)
   }, [])
 
+  // the gifts showing now (again after one is left or taken off: a new free gift replaces the giver's earlier one)
+  const loadGifts = () => fetch(`/api/gifts?petId=${encodeURIComponent(pet.id)}`).then(r => r.json()).then(d => { setGifts(d.gifts ?? []); setGiftTotal(d.total ?? d.gifts?.length ?? 0) }).catch(() => {})
+
   // Guestbook is saved on the server; load it once the shrine opens
   useEffect(() => {
     fetch(`/api/guestbook?petId=${encodeURIComponent(pet.id)}`).then(r => r.json()).then(d => setMessages(d.entries ?? [])).catch(() => {})
     fetch(`/api/tributes?petId=${encodeURIComponent(pet.id)}`).then(r => r.json()).then(d => setVase(d.flowers ?? [])).catch(() => {})
     fetch(`/api/diary?petId=${encodeURIComponent(pet.id)}`).then(r => r.json()).then(d => setDiary(d.entries ?? [])).catch(() => {})
-    fetch(`/api/gifts?petId=${encodeURIComponent(pet.id)}`).then(r => r.json()).then(d => { setGifts(d.gifts ?? []); setGiftTotal(d.total ?? d.gifts?.length ?? 0) }).catch(() => {})
+    loadGifts()
     setVisitorName(n => n || getVisitor().name)
-  }, [pet.id])
+  }, [pet.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (profile) setVisitorName(profile.display_name)
   }, [profile])
@@ -253,7 +256,7 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
       </div>
 
       <FlowerPicker open={flowerOpen} onClose={() => setFlowerOpen(false)} petName={pet.name} leftToday={floweredToday} vase={vase} onLeave={leaveFlower} />
-      <GiftPicker open={giftOpen} onClose={() => setGiftOpen(false)} pet={pet} shelf={gifts.map(g => g.item)} onLeft={g => { setGifts(prev => [g, ...prev]); setGiftTotal(n => n + 1) }} onDecor={setPet} onPreview={setTryDecor} />
+      <GiftPicker open={giftOpen} onClose={() => setGiftOpen(false)} pet={pet} shelf={gifts.map(g => g.item)} onLeft={g => { setGifts(prev => [g, ...prev]); loadGifts() }} onTakenOff={item => setGifts(prev => prev.filter(g => g.item !== item))} onDecor={setPet} onPreview={setTryDecor} />
 
       {/* S05: Guestbook & Tributes Modal */}
       <Modal

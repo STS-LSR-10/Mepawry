@@ -21,9 +21,15 @@ assert.equal(shelfLayout(large.slice(0, 4), true).floor.length, 4)
 // the wreath hangs at the top, the stocking hangs from a shelf (taking a floor slot)
 l = shelfLayout(['wreath', 'stocking'], true)
 assert.equal(l.top?.[0], 'wreath'); assert.equal(l.floor[0].hang, true)
-// full: 2 shelves × 2 sides × 3 small = 12 kinds
-assert.equal(shelfLayout(small.slice(0, 12), false).fullFor(small[20]), true)
-assert.equal(shelfLayout(small.slice(0, 12), false).fullFor(small[0]), false)
-assert.equal(shelfLayout(small.slice(0, 11), false).fullFor(small[20]), false)
-assert.equal(shelfLayout(small.slice(0, 12), false).fullFor(large[0]), false) // the floor is still free
+// shelves full (2 × 2 sides × 3 small = 12): the next ones stand behind the name plate (2 spots, 3 on a VIP)
+l = shelfLayout(small.slice(0, 14), false)
+assert.deepEqual(l.back.map(b => b.id), small.slice(12, 14)); assert.equal(l.hidden.length, 0)
+assert.equal(shelfLayout(small.slice(0, 21), true).back.length, 3)
+// full: shelves and the spots behind the plate taken — no room for a new kind, but one already there counts up
+assert.equal(shelfLayout(small.slice(0, 14), false).fullFor(small[20]), true)
+assert.equal(shelfLayout(small.slice(0, 14), false).fullFor(small[0]), false)
+assert.equal(shelfLayout(small.slice(0, 13), false).fullFor(small[20]), false)
+assert.equal(shelfLayout(small.slice(0, 14), false).fullFor(large[0]), false) // the floor is still free
+// the wreath only fits its one spot at the top
+assert.equal(shelfLayout(['wreath', ...small.slice(0, 14)], false).fullFor('wreath'), false)
 console.log('shelf ok')
