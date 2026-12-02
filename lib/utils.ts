@@ -24,15 +24,31 @@ export function generateAvatarName(): string {
   return `${adj} ${noun}`
 }
 
-/** สร้าง URL-friendly slug จากชื่อสัตว์ */
-export function generateSlug(name: string, floorId: number, position: number): string {
-  const base = name
-    .toLowerCase()
-    .replace(/[^a-z0-9]/gi, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 40)
-  return `${base || 'pet'}-${floorId}-${position}`
+/** Top-level pages a shrine address must not shadow. */
+const RESERVED_SLUGS = new Set(['about', 'admin', 'api', 'auth', 'board', 'guides', 'hall', 'me', 'memorials', 'preview', 'privacy', 'report', 'terms', 'robots', 'sitemap', 'icon', 'apple-icon', 'favicon'])
+
+/** A shrine's address from the pet's name: the English name if the owner gave one, else the name as written
+ *  (Thai stays Thai: mepawry.com/ขาขาว). Letters and numbers only, joined by "-". */
+export function slugBase(name: string, latin?: string | null): string {
+  const s = (latin || name).normalize('NFC').toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').slice(0, 40).replace(/^-+|-+$/g, '')
+  return s || 'pet'
+}
+
+/** The first free address: base, then base-2, base-3, … */
+export function firstFreeSlug(base: string, taken: Iterable<string>): string {
+  const used = new Set(taken)
+  if (!used.has(base) && !RESERVED_SLUGS.has(base)) return base
+  let n = 2
+  while (used.has(`${base}-${n}`)) n++
+  return `${base}-${n}`
+}
+
+/** The address as typed or linked (may arrive %-encoded), in the form stored. */
+export function decodeSlug(raw: string): string {
+  let s = raw
+  try { s = decodeURIComponent(raw) } catch { /* not encoded */ }
+  return s.normalize('NFC').toLowerCase()
 }
 
 /** Format จำนวนแบบ compact (1,234 → 1.2k) */

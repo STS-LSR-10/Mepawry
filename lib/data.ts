@@ -10,7 +10,7 @@ import { BACKDROPS, FRAMES } from '@/lib/decor'
 import { flowerById } from '@/lib/flowers'
 import type { Floor, GlobalStats, GuestbookEntry, Pet, Profile, Species, TributeType } from '@/types'
 import { FLOOR_CAPACITY, OPEN_NEXT_AT_FREE, VIP_CAPACITY } from '@/components/3d/sanctuary/plan'
-import { generateSlug, getFloorName } from '@/lib/utils'
+import { decodeSlug, firstFreeSlug, getFloorName, slugBase } from '@/lib/utils'
 import { FREE_GIFT_COOLDOWN_DAYS, FREE_GIFT_SHOWS_DAYS, SPECIAL_GIFT_SHOWS_DAYS, giftById, type LeftGift } from '@/lib/gifts'
 
 const g = globalThis as typeof globalThis & { __pmDb?: SupabaseClient }
@@ -55,8 +55,17 @@ async function removeFolder(petId: string) {
 
 // ── Pets ──
 
-export async function getPetBySlug(slug: string): Promise<Pet | null> {
+/** The pet at this address, or at its old one (pet-1-0 style, before addresses came from names). */
+export async function getPetBySlug(raw: string): Promise<Pet | null> {
+  const slug = decodeSlug(raw)
   return must(await db().from('pets').select('*').eq('slug', slug).maybeSingle())
+    ?? must(await db().from('pets').select('*').eq('old_slug', slug).maybeSingle())
+}
+
+/** A free address for a new pet named this. */
+async function freeSlug(base: string): Promise<string> {
+  const rows = must(await db().from('pets').select('slug').like('slug', `${base}%`).limit(1000)) ?? []
+  return firstFreeSlug(base, rows.map((r: { slug: string }) => r.slug))
 }
 
 export async function getPetById(id: string): Promise<Pet | null> {
@@ -156,7 +165,8 @@ export async function createPet(
   const photo = data.primary_photo_url ? await storePhoto(id, data.primary_photo_url) : null
   let made = false
   try {
-    let suffix = ''
+    const base = slugBase(fields.name, fields.name_latin)
+    let slug = await freeSlug(base)
     for (let attempt = 0; attempt < 5; attempt++) {
       const { floor, openFloors, taken } = await getOpenSlots(pick?.floor)
       if (taken.length >= FLOOR_CAPACITY) throw new Error('The memorial building is full')
@@ -175,14 +185,14 @@ export async function createPet(
         id,
         country_code: /^[A-Z]{2}$/.test(owner.country) ? owner.country : 'XX', // the form's choice (in fields) wins
         ...fields,
-        slug: generateSlug(fields.name, floor, position) + suffix,
+        slug,
         primary_photo_url: photo,
         floor_id: floor,
         shrine_position: position,
         owner_id: owner.id,
       }).select().single()
       if (error?.code === '23505') {
-        if (error.message.includes('slug')) { suffix = '-' + id.slice(0, 4); continue } // a past pet had this address
+        if (error.message.includes('slug')) { slug = await freeSlug(base); continue } // someone took this name a moment ago
         if (pick) throw new SlotTakenError('Someone just took that shelf. Please pick another.')
         continue
       }

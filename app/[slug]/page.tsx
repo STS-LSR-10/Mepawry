@@ -1,10 +1,10 @@
 // app/[slug]/page.tsx — S04 Individual Pet Shrine View
 
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import Link from 'next/link'
 import { T } from '@/lib/i18n'
 import { getCandlesToday, getNeighbours, getPetBySlug, recordVisit } from '@/lib/data'
-import { formatYears, formatCount, calculateAge, flagEmoji, getFloorName, SPECIES_LOOK } from '@/lib/utils'
+import { decodeSlug, formatYears, formatCount, calculateAge, flagEmoji, getFloorName, SPECIES_LOOK } from '@/lib/utils'
 import { Starfield } from '@/components/site/LandingFx'
 import { ShrineActions } from '@/components/shrine/ShrineActions'
 import { ShrineClientSection } from './ShrineClientSection'
@@ -32,8 +32,11 @@ export async function generateMetadata({ params }: ShrinePageProps) {
 }
 
 export default async function ShrinePage({ params }: ShrinePageProps) {
-  const pet = await getPetBySlug((await params).slug)
+  const asked = (await params).slug
+  const pet = await getPetBySlug(asked)
   if (!pet) notFound()
+  // An old pet-1-0 address: go to the address the shrine has now
+  if (decodeSlug(asked) !== pet.slug) permanentRedirect(`/${encodeURIComponent(pet.slug)}`)
 
   const flag = pet.show_flag === false ? '' : flagEmoji(pet.country_code)
   const years = formatYears(pet.birth_year, pet.death_year)
