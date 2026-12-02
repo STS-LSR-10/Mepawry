@@ -20,7 +20,8 @@ import { DEFAULT_BACKDROP, frameById, type FrameStyle } from '@/lib/decor'
 import { DEFAULT_FRAME_TILE, FRAME_TILE, framePatternTexture } from './frameTextures'
 import { backdropTexture } from './backdrops'
 import { FlowerVase } from './FlowerVase'
-import { Bokeh, CountTag, GiftSprite, Halo, PillarCandle, useMaterials, useTex, type Mats } from './ShrineCabinet'
+import { GiftItem } from './GiftModels'
+import { Bokeh, CountTag, Halo, PillarCandle, useMaterials, useTex, type Mats } from './ShrineCabinet'
 import type { Pet } from '@/types'
 import { flagEmoji, formatYears } from '@/lib/utils'
 import { useT } from '@/lib/i18n'
@@ -298,7 +299,7 @@ function Cabinet({ d, pet, candlesToday, flowers, vase, gifts, low }: { d: Dims;
       {/* one of each kind, where its size puts it, with a tag for how many were left */}
       {placed.map(({ id, n, size, fit, at, tag }) => (
         <group key={id}>
-          <GiftSprite emoji={giftById(id)?.emoji ?? '🎁'} img={giftById(id)?.img} at={at} size={size} fit={fit} />
+          <GiftItem id={id} at={at} size={size} fit={fit} />
           {n > 1 && <CountTag n={n} at={tag} scale={G.tag} />}
         </group>
       ))}

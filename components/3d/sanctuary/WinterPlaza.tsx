@@ -12,7 +12,7 @@ import {
   LatheGeometry, MathUtils, Mesh, MeshStandardMaterial, Object3D, PlaneGeometry, Points, RepeatWrapping, Shape, SphereGeometry, SRGBColorSpace,
   Vector2, Vector3, type Material,
 } from 'three'
-import { FOUNTAIN, FRONT, PATH_END, STAIRS } from './plan'
+import { FOUNTAIN, FRONT, PATH_END, STAIRS, TERRACE } from './plan'
 import { polar, seeded, useInstances, useLamp, type V3 } from './shared'
 
 // ── where the garden's lamps stand (GardenLamps draws them; the winter dressing hangs on the same posts) ──
@@ -118,7 +118,7 @@ function sprigGeometry() {
 }
 
 /** Frees every geometry and material under an object built by hand (they are not React-managed). */
-function disposeAll(o: Object3D) {
+export function disposeAll(o: Object3D) {
   o.traverse(c => {
     const m = c as Mesh
     m.geometry?.dispose()
@@ -131,7 +131,7 @@ function disposeAll(o: Object3D) {
  * clothed in sprigs (darker near the trunk), snow lying on the outer upper sprigs. Returns the group and its outline:
  * how far the branches reach at a height above its foot.
  */
-function buildFir(h: number, r0: number, seed: number, snowy: number, detail: number) {
+export function buildFir(h: number, r0: number, seed: number, snowy: number, detail: number) {
   const rnd = seeded(seed)
   const g = new Group()
   const trunk = new Mesh(new CylinderGeometry(r0 * 0.03, r0 * 0.1, h, 10), new MeshStandardMaterial({ color: '#4A3222', roughness: 1 }))
@@ -268,11 +268,34 @@ function ChristmasTree({ stone, low }: { stone: Material; low: boolean }) {
 
 // ── snowy shrubs where the hedges and flower beds are ──
 
-/** The garden's shrubs and flower beds, as round bushes: the same places Hedges and Flowers use. */
-function shrubSpots() {
+/** Firs where the willows stand, and the two snowmen (x, z). */
+const FIRS: { at: V3; h: number; r: number; seed: number }[] = [{ at: [-11, 0, 1], h: 7, r: 2, seed: 61 }, { at: [12, 0, -1], h: 7.5, r: 2.1, seed: 67 }]
+export const SNOWMEN: [number, number, number][] = [[4.2, 13.4, -0.5], [-4.8, 15.6, 0.6]] // x, z, turn: on the grass either side of the path, well inside the inner gallery's wall (r 18)
+
+/**
+ * Is a round thing of radius r at (x, z) clear of everything else on the plaza: the gallery walls, the terrace and
+ * its stairs, the central path, the tree's basin, the firs, the snowmen and the lamp posts? Keeps the bushes from
+ * growing through a post or a wall.
+ */
+export function plazaClear(x: number, z: number, r: number, lamps = lampGroups().all) {
+  const d = Math.hypot(x, z), pad = r + 0.2
+  if (d + pad > 18 && d - pad < 24 && !(z > 0 && Math.abs(Math.atan2(x, z)) < 0.47)) return false // inner gallery (open at the front)
+  if (d + pad > 30 && d - pad < 36) return false                                                      // outer gallery
+  if (x + pad > TERRACE.x0 && x - pad < TERRACE.x1 && z - pad < TERRACE.z1 && z + pad > TERRACE.z0) return false
+  if (Math.abs(x) - pad < STAIRS.x1 && z - pad < STAIRS.z1 && z + pad > STAIRS.z0) return false
+  if (Math.abs(x) - pad < 1.7 && z > 9) return false                                                   // the central path
+  if (Math.hypot(x - FOUNTAIN.x, z - FOUNTAIN.z) < FOUNTAIN.r + 1.7 + pad) return false               // the basin and its walkway
+  if (FIRS.some(f => Math.hypot(x - f.at[0], z - f.at[2]) < f.r + pad)) return false
+  if (SNOWMEN.some(([sx, sz]) => Math.hypot(x - sx, z - sz) < 0.75 + pad)) return false
+  return lamps.every(([lx, , lz]) => Math.hypot(x - lx, z - lz) > 0.25 + pad)
+}
+
+/** The garden's shrubs and flower beds, as round bushes: the same places Hedges and Flowers use, minus any that would collide. */
+export function shrubSpots() {
   const rnd = seeded(29), out: { p: V3; s: V3 }[] = []
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + Math.PI / 12; if (Math.abs(Math.cos(a)) < 0.3) continue; const [x, , z] = polar(a, 6.1); out.push({ p: [x, 0, 5 + z], s: [0.6, 0.85, 0.6] }) }
   ;[-1, 1].forEach(s => [43, 47.5].forEach(z => out.push({ p: [s * 3, 0, z], s: [0.6, 1.2, 0.6] })))
+  const fixed = out.length // the clipped shrubs above stand where the garden's hedges are, by design
   const bed = (cx: number, cz: number, rx: number, rz: number) => {
     const n = Math.max(2, Math.round((rx * rz) / 1.4))
     for (let i = 0; i < n; i++) {
@@ -283,7 +306,8 @@ function shrubSpots() {
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.2; if (Math.sin(a) > 0.7 || Math.sin(a) < -0.7) continue; bed(Math.cos(a) * 7.2, 5 + Math.sin(a) * 6.6, 1.5, 1.0) }
   ;[-1, 1].forEach(sd => { bed(sd * 7.5, 11, 3.2, 2); bed(sd * 6.5, -2.4, 3.6, 1.2); bed(sd * 13, 5.5, 2.2, 2.8) })
   for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2; if (Math.sin(a) > 0.97) continue; bed(Math.cos(a) * 40.8, Math.sin(a) * 40.8, 2.2, 0.9) }
-  return out
+  const lamps = lampGroups().all
+  return out.filter((b, i) => i < fixed || plazaClear(b.p[0], b.p[2], Math.max(b.s[0], b.s[2]), lamps))
 }
 
 function SnowShrubs({ low }: { low: boolean }) {
@@ -467,10 +491,8 @@ export function WinterPlaza({ low, stone }: { low: boolean; stone: Material }) {
       <SnowShrubs low={low} />
       <LampDressing />
       {/* firs where the willows stand */}
-      <Fir at={[-11, 0, 1]} h={7} r={2} seed={61} detail={detail} />
-      <Fir at={[12, 0, -1]} h={7.5} r={2.1} seed={67} detail={detail} />
-      <Snowman at={[4.2, 13.4]} turn={-0.5} />
-      <Snowman at={[-12.5, 12.5]} turn={0.9} />
+      {FIRS.map(f => <Fir key={f.seed} {...f} detail={detail} />)}
+      {SNOWMEN.map(([x, z, turn]) => <Snowman key={x} at={[x, z]} turn={turn} />)}
       <Snowfall low={low} />
     </>
   )
