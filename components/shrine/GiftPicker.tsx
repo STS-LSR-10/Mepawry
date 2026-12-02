@@ -14,7 +14,7 @@ import { LoginPanel } from '@/components/account/AuthGate'
 import { DEFAULT_BACKDROP, DEFAULT_FRAME, FRAMES, backdropsFor, type FrameStyle } from '@/lib/decor'
 import { backdropThumb } from '@/components/3d/backdrops'
 import type { Pet } from '@/types'
-import { CATEGORIES, SEASONS, FREE_GIFT_COOLDOWN_DAYS, SPECIAL_GIFT_SHOWS_DAYS, giftById, giftsFor, shelfLayout, shelvesFor, type Gift, type GiftCategory, type LeftGift } from '@/lib/gifts'
+import { CATEGORIES, SEASONS, FREE_GIFT_COOLDOWN_DAYS, SPECIAL_GIFT_SHOWS_DAYS, giftById, giftsFor, shelfLayout, type Gift, type GiftCategory, type LeftGift } from '@/lib/gifts'
 
 const waitKey = (petId: string) => `pm-gift-wait-${petId}`
 
@@ -234,7 +234,7 @@ export function GiftPicker({ open, onClose, pet, shelf, onLeft, onDecor, onPrevi
           {/* Footer: what you're about to leave */}
           <div className="sticky bottom-0 -mx-6 -mb-6 mt-4 border-t border-[#EFE4D4] bg-[#FFFBF5]/95 px-6 pb-6 pt-4 backdrop-blur">
             {error && <p className="mb-2 text-center text-xs text-[#C0392B]">{error}</p>}
-            {!isDecor && picked && (picked.price || !waiting) && shelfLayout(shelf, shelvesFor(pet.vip_position != null)).fullFor(picked.id) && (
+            {!isDecor && picked && (picked.price || !waiting) && shelfLayout(shelf, pet.vip_position != null).fullFor(picked.id) && (
               <p className="mb-2 rounded-xl bg-[#FFF1DC] px-3 py-2 text-center text-xs text-[#8A5A1F]">🧺 {t('The shelves are full. This gift will take the place of the oldest one.')}</p>
             )}
             {isDecor ? (

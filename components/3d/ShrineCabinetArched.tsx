@@ -20,7 +20,7 @@ import { DEFAULT_BACKDROP, frameById, type FrameStyle } from '@/lib/decor'
 import { DEFAULT_FRAME_TILE, FRAME_TILE, framePatternTexture } from './frameTextures'
 import { backdropTexture } from './backdrops'
 import { FlowerVase } from './FlowerVase'
-import { Bokeh, GiftSprite, Halo, PillarCandle, useMaterials, useTex, type Mats } from './ShrineCabinet'
+import { Bokeh, CountTag, GiftSprite, Halo, PillarCandle, useMaterials, useTex, type Mats } from './ShrineCabinet'
 import type { Pet } from '@/types'
 import { flagEmoji, formatYears } from '@/lib/utils'
 import { useT } from '@/lib/i18n'
@@ -43,9 +43,11 @@ function dimsFor(vip: boolean) {
   return {
     W, H, DP, OUT, OPEN, SPRING: H / 2 - 0.17, FLOOR: OPEN.bottom, BACK: -DP / 2 + 0.05,
     FRONT: DP / 2 - 0.13, // the vase, candle and name plate stand along the front edge, leaving the floor behind them free
-    SHELF_Y: vip ? [0.62, 0.12, -0.38] : [0.38, -0.18], SHELF_X: vip ? 1.07 : 0.78, SHELF_W: vip ? 0.6 : 0.5, // gifts per shelf, spacing and size: free ones 3 to a shelf; bought ones 2, big enough to nearly reach the shelf above
-    FREE_GIFT: { dx: [0, -1, 1].map(i => i * (vip ? 0.2 : 0.16)), size: vip ? 0.3 : 0.24, gap: vip ? 0.2 : 0.16 },
-    PAID_GIFT: { dx: [-1, 1].map(i => i * (vip ? 0.16 : 0.13)), size: vip ? 0.44 : 0.38, gap: vip ? 0.32 : 0.26 },
+    SHELF_Y: vip ? [0.62, 0.12, -0.38] : [0.38, -0.18], SHELF_X: vip ? 1.07 : 0.78, SHELF_W: vip ? 0.6 : 0.5,
+    // gift sizes: small 3 to a shelf, medium 2, large on the floor nearly as tall as the gap up to the lowest shelf
+    GIFT: { s: vip ? 0.34 : 0.28, m: vip ? 0.48 : 0.44, l: vip ? 0.76 : 0.68, top: vip ? 0.36 : 0.3, unit: (vip ? 0.6 : 0.5) / 3, tag: vip ? 1.2 : 1 },
+    // floor spots beside the portrait, nearest it first: [x from the middle, z]
+    FLOOR_SPOT: vip ? [[0.9, -0.05], [1.22, -0.16]] : [[0.78, -0.1]],
     PORTRAIT: vip ? 1.5 : 1, PORTRAIT_Y: vip ? 0.18 : 0.16, ITEM_X: vip ? 0.8 : 0.6,
     DOOR_HALF: OPEN.half + 0.1, // each door: hinged halfway across the side frame, so it covers it and opens wide of the opening
   }
@@ -211,13 +213,31 @@ function Cabinet({ d, pet, candlesToday, flowers, vase, gifts, low }: { d: Dims;
     })
   }, [low, flowers, gifts.length])
 
-  // free gifts on the left; bought ones on the right (or more free ones, while nothing's been bought)
-  const layout = shelfLayout(gifts, SHELF_Y.length)
-  const shelved = ([[-1, layout.left, d.FREE_GIFT], [1, layout.right, layout.rightPaid ? d.PAID_GIFT : d.FREE_GIFT]] as const).flatMap(([s, kinds, { dx, size, gap }]) => {
-    const fit = Math.min(1, (gap * 0.88) / size) // a wide gift shrinks to leave about a tenth of the spacing free between neighbours
-    const spots = SHELF_Y.flatMap(y => dx.map(x => [s * SHELF_X + x, y + 0.02 + size * 0.48, BACK + 0.2] as V3))
-    return kinds.map(([id, n], i) => ({ id, n, size, fit, at: spots[i] }))
-  })
+  // every gift kind left, placed by its size (lib/gifts.ts shelfLayout): shelves, the floor, hung up
+  const layout = shelfLayout(gifts, !!vip)
+  const G = d.GIFT
+  type Placed = { id: string; n: number; size: number; fit: number; at: V3; tag: V3 }
+  const placed: Placed[] = [
+    ...layout.shelves.flatMap(({ side, row, items }) => {
+      const y = SHELF_Y[row], units = items.reduce((a, [, , w]) => a + (w === 's' ? 1 : 1.5), 0)
+      let x = side * SHELF_X - (units * G.unit) / 2
+      return items.map(([id, n, w]) => {
+        const u = (w === 's' ? 1 : 1.5) * G.unit, size = G[w]
+        x += u
+        const cx = x - u / 2
+        return { id, n, size, fit: Math.min(1, (u * 0.9) / size), at: [cx, y + 0.02 + size * 0.48, BACK + 0.2] as V3, tag: [cx, y + 0.045, BACK + 0.42] as V3 }
+      })
+    }),
+    ...layout.floor.map(({ side, slot, id, n, hang }) => {
+      const [fx, fz] = d.FLOOR_SPOT[slot], x = side * fx
+      if (hang) { // hung from the front of the lowest shelf
+        const top = SHELF_Y[SHELF_Y.length - 1] - 0.02
+        return { id, n, size: G.m, fit: 0.8, at: [x, top - G.m * 0.5, BACK + 0.4] as V3, tag: [x, top - G.m - 0.02, BACK + 0.42] as V3 }
+      }
+      return { id, n, size: G.l, fit: 0.8, at: [x, FLOOR + 0.02 + G.l * 0.48, fz] as V3, tag: [x, FLOOR + 0.05, fz + 0.12] as V3 }
+    }),
+    ...(layout.top ? [{ id: layout.top[0], n: layout.top[1], size: G.top, fit: 1, at: [0, SPRING + OPEN.rise * 0.42, BACK + 0.12] as V3, tag: [0, SPRING + OPEN.rise * 0.42 - G.top * 0.55, BACK + 0.14] as V3 }] : []),
+  ]
 
   return (
     <group ref={root} position={[0, -0.05, 0]}>
@@ -275,9 +295,13 @@ function Cabinet({ d, pet, candlesToday, flowers, vase, gifts, low }: { d: Dims;
           <mesh position={[0, 0, 0.212]} material={look.trim}><boxGeometry args={[d.SHELF_W, 0.012, 0.006]} /></mesh>
         </group>
       )))}
-      {/* one of each kind, with how many were left: free on the left, bought on the right */}
-      {shelved.map(({ id, n, size, fit, at }) =>
-        <GiftSprite key={`${id}${n}`} emoji={giftById(id)?.emoji ?? '🎁'} img={giftById(id)?.img} at={at} count={n} size={size} fit={fit} />)}
+      {/* one of each kind, where its size puts it, with a tag for how many were left */}
+      {placed.map(({ id, n, size, fit, at, tag }) => (
+        <group key={id}>
+          <GiftSprite emoji={giftById(id)?.emoji ?? '🎁'} img={giftById(id)?.img} at={at} size={size} fit={fit} />
+          {n > 1 && <CountTag n={n} at={tag} scale={G.tag} />}
+        </group>
+      ))}
       <FlowerVase at={[-d.ITEM_X, FLOOR + 0.024, d.FRONT]} kinds={vase} />
       <PillarCandle at={[d.ITEM_X, FLOOR + 0.024, d.FRONT]} today={candlesToday} glow={glow} m={m} low={low} soft={!!grand} />
       <group position={[0, FLOOR + 0.024, d.FRONT + 0.04]}>

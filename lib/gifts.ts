@@ -98,20 +98,60 @@ export interface LeftGift {
   created_at: string
 }
 
-/** Shelves on each side of a shrine's cabinet. */
-export const shelvesFor = (vip: boolean) => (vip ? 3 : 2)
+/** Where a gift stands in the cabinet, by its real size: small ones 3 to a shelf, medium 2 to a shelf, large on the
+ *  floor beside the portrait, the wreath hung over the portrait, the stocking hung under a shelf. Free or bought doesn't matter. */
+export type GiftPlace = 's' | 'm' | 'l' | 'top' | 'hang'
+const PLACE: Record<string, GiftPlace> = {
+  ...Object.fromEntries(['tree', 'snowman', 'reindeer', 'sleigh', 'kadomatsu', 'bouquet', 'roses', 'sunflowers', 'tulips', 'daisies', 'balloons', 'lotus'].map(id => [id, 'l'])),
+  ...Object.fromEntries(['cake', 'chicken', 'watermelon', 'pancakes', 'bowl', 'honey', 'teddy', 'box', 'bed', 'kite', 'lantern', 'books', 'frisbee',
+    'present', 'bells', 'scarf', 'cocoa', 'snowflake', 'candycane', 'fireworks', 'sparklers', 'popper', 'confetti', 'angpao',
+    'rainbow', 'star', 'moon', 'halo', 'crown', 'sparkles', 'dove', 'heart', 'wings', 'shootingstar', 'windchime'].map(id => [id, 'm'])),
+  wreath: 'top', stocking: 'hang',
+}
+export const placeOf = (id: string): GiftPlace => PLACE[id] ?? 's'
+/** How much of a shelf a gift takes: a shelf holds 3 small or 2 medium. */
+const WIDTH = { s: 1, m: 1.5 } as const
 
-/** Which gift kinds stand on a shrine's shelves, newest kinds first, with how many of each were left.
- * Free gifts go 3 to a shelf on the left; bought ones 2 to a shelf on the right. With nothing bought, free gifts fill the right too. */
-export function shelfLayout(items: string[], shelves: number) {
+type Kind = [id: string, count: number]
+export interface ShelfLayout {
+  /** shelves top first, each side: left then right */
+  shelves: { side: -1 | 1; row: number; items: (readonly [string, number, 's' | 'm'])[] }[]
+  /** on the floor beside the portrait: slot 0 nearest the portrait; hung ones hang from the lowest shelf over that slot */
+  floor: { side: -1 | 1; slot: number; id: string; n: number; hang: boolean }[]
+  top: Kind | null
+  /** kinds left over (no room): leaving a new kind now pushes the oldest off */
+  hidden: Kind[]
+  /** Leaving `id` now would push an older kind off (a kind already there just counts up). */
+  fullFor: (id: string) => boolean
+}
+
+/** Which gift kinds stand where in a shrine's cabinet, newest kinds first, with how many of each were left. */
+export function shelfLayout(items: string[], vip: boolean): ShelfLayout {
   const kinds = [...items.reduce((m, id) => m.set(id, (m.get(id) ?? 0) + 1), new Map<string, number>())]
-  const paid = kinds.filter(([id]) => giftById(id)?.price), free = kinds.filter(([id]) => !giftById(id)?.price)
-  const rightPaid = paid.length > 0
+  const rows = vip ? 3 : 2, perSide = vip ? 2 : 1
+  const shelves: ShelfLayout['shelves'] = Array.from({ length: rows * 2 }, (_, i) => ({ side: i % 2 ? 1 : -1, row: i >> 1, items: [] }))
+  const room = shelves.map(() => 3)
+  // floor slots, inner ones first (right side first: the candle side is less crowded)
+  const slots = Array.from({ length: perSide }, (_, slot) => [1, -1].map(side => ({ side: side as -1 | 1, slot }))).flat()
+  const floor: ShelfLayout['floor'] = [], hidden: Kind[] = []
+  let top: Kind | null = null
+  const shelve = ([id, n]: Kind, w: 's' | 'm') => {
+    const i = room.findIndex(r => r >= WIDTH[w])
+    if (i < 0) return false
+    room[i] -= WIDTH[w]; shelves[i].items.push([id, n, w]); return true
+  }
+  for (const k of kinds) {
+    const p = placeOf(k[0])
+    if (p === 'top' && !top) { top = k; continue }
+    if (p === 'l' || p === 'hang') {
+      // a hung stocking takes an outer slot (it hangs by the wall), large gifts the inner ones first
+      const at = p === 'hang' ? slots.length - 1 : 0
+      if (slots.length) { const s = slots.splice(at, 1)[0]; floor.push({ ...s, id: k[0], n: k[1], hang: p === 'hang' }); continue }
+    }
+    if (!shelve(k, p === 's' ? 's' : 'm')) hidden.push(k)
+  }
   return {
-    left: free.slice(0, shelves * 3),
-    right: rightPaid ? paid.slice(0, shelves * 2) : free.slice(shelves * 3, shelves * 6),
-    rightPaid,
-    /** Leaving `id` now would push an older kind off the shelves (a kind already there just counts up). */
-    fullFor: (id: string) => !kinds.some(([k]) => k === id) && (giftById(id)?.price ? paid.length >= shelves * 2 : free.length >= shelves * (rightPaid ? 3 : 6)),
+    shelves, floor, top, hidden,
+    fullFor: id => !kinds.some(([k]) => k === id) && shelfLayout([id, ...items], vip).hidden.length > 0,
   }
 }

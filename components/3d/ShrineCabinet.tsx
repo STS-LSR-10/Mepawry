@@ -324,8 +324,8 @@ function GiftDecor({ gifts }: { gifts: string[] }) {
   const shown = gifts.slice(0, GIFT_SPOTS.length)
   return <>{shown.map((id, i) => <GiftSprite key={`${i}${id}`} emoji={giftById(id)?.emoji ?? '🎁'} img={giftById(id)?.img} at={GIFT_SPOTS[i]} />)}</>
 }
-/** A gift on a shelf; `count` above 1 adds a small ×N tag (several of the same gift share one spot). */
-export function GiftSprite({ emoji, img, at, count = 1, size = 0.22, fit = 1 }: { emoji: string; img?: string; at: V3; count?: number; size?: number; fit?: number }) {
+/** A gift on a shelf (how many were left shows on a CountTag beneath it). */
+export function GiftSprite({ emoji, img, at, size = 0.22, fit = 1 }: { emoji: string; img?: string; at: V3; size?: number; fit?: number }) {
   const map = useTex(() => {
     const c = document.createElement('canvas')
     c.width = c.height = 128
@@ -342,17 +342,9 @@ export function GiftSprite({ emoji, img, at, count = 1, size = 0.22, fit = 1 }: 
       let x0 = 128, y0 = 128, x1 = -1, y1 = -1
       for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) if (px[(y * 128 + x) * 4 + 3] > 24) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
       if (x1 < 0) return
-      const w = x1 - x0 + 1, h = y1 - y0 + 1, bottom = count > 1 ? 84 : 126
-      const k = Math.min(128 * fit / w, bottom / h)
-      g.drawImage(sc, x0, y0, w, h, 64 - (w * k) / 2, bottom - h * k, w * k, h * k)
-      if (count > 1) {
-        const label = `×${count > 99 ? '99+' : count}`
-        g.font = '700 36px system-ui, sans-serif'
-        g.textAlign = 'center'; g.textBaseline = 'middle'
-        const tw = Math.min(124, g.measureText(label).width + 26)
-        g.fillStyle = 'rgba(42,28,18,.88)'; g.beginPath(); g.roundRect(64 - tw / 2, 84, tw, 42, 21); g.fill()
-        g.fillStyle = '#FFF3DE'; g.fillText(label, 64, 106)
-      }
+      const w = x1 - x0 + 1, h = y1 - y0 + 1
+      const k = Math.min(128 * fit / w, 126 / h)
+      g.drawImage(sc, x0, y0, w, h, 64 - (w * k) / 2, 126 - h * k, w * k, h * k)
       t.needsUpdate = true
     }
     if (img) { // a picture: draw it in once it has loaded
@@ -365,10 +357,30 @@ export function GiftSprite({ emoji, img, at, count = 1, size = 0.22, fit = 1 }: 
       s.fillText(emoji, 64, 68)
     })
     return t
-  }, [emoji, img, count, fit])
+  }, [emoji, img, fit])
   return (
     <sprite position={at} scale={[size, size, 1]}>
       <spriteMaterial map={map} transparent alphaTest={0.1} />
+    </sprite>
+  )
+}
+
+/** A small rounded ×N tag at a gift's foot: how many of that gift were left. */
+export function CountTag({ n, at, scale = 1 }: { n: number; at: V3; scale?: number }) {
+  const map = useTex(() => {
+    const c = document.createElement('canvas'); c.width = 160; c.height = 64
+    const g = c.getContext('2d')!
+    const label = `×${n > 999 ? '999+' : n}`
+    g.font = '700 38px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'
+    const tw = Math.min(156, g.measureText(label).width + 30)
+    g.fillStyle = 'rgba(255,250,242,.92)'; g.beginPath(); g.roundRect(80 - tw / 2, 6, tw, 52, 26); g.fill()
+    g.fillStyle = '#6B5646'; g.fillText(label, 80, 33)
+    const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace
+    return t
+  }, [n])
+  return (
+    <sprite position={at} scale={[0.2 * scale, 0.08 * scale, 1]} renderOrder={20}>
+      <spriteMaterial map={map} transparent alphaTest={0.1} toneMapped={false} />
     </sprite>
   )
 }
