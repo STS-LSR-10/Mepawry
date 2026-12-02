@@ -23,6 +23,8 @@ import { H, LampContext, leafCardTexture, lightPoolTexture, polar, Roof, RoofCon
 import { GalleryInterior } from './GalleryInterior'
 import { VipInterior, type VipPets } from './VipInterior'
 import { EntranceHall } from './EntranceHall'
+import { candyStripeTexture, lampGroups, snowTexture, WinterPlaza } from './WinterPlaza'
+import { usePlazaSeason } from './season'
 
 import { DOME, domeDoorHalf, DOOR_HALF, FOUNTAIN, isDoorBay, WING_DOOR, FRONT, PATH_END, PLINTH, RINGS, SIDE_DOORS, SILL, STAIRS, VIP, VIP_BACK, VIP_DOME, VIP_WING } from './plan'
 
@@ -267,8 +269,8 @@ function DomePavilion({ m, sign, at, r, wall, y = 0, doors = [2], floor = true }
 
 // ── Garden: lawn, paths, fountain, gazebos, flower beds, hedges, benches, trees, forest ──
 
-function Ground({ low }: { low: boolean }) {
-  const lawn = useMemo(() => { const t = lawnTexture('#6F9B4A'); t.repeat.set(70, 70); return t }, [])
+function Ground({ low, winter }: { low: boolean; winter: boolean }) {
+  const lawn = useMemo(() => { const t = winter ? snowTexture() : lawnTexture('#6F9B4A'); t.repeat.set(70, 70); return t }, [winter])
   const paving = useMemo(() => { const t = pavingTexture(); t.repeat.set(1, 1); return t }, [])
   const path = (inner: number, outer: number, rep: number) => {
     const t = paving.clone(); t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(rep, 2); t.needsUpdate = true
@@ -283,7 +285,7 @@ function Ground({ low }: { low: boolean }) {
     <group>
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
         <circleGeometry args={[260, 64]} />
-        <meshStandardMaterial map={lawn} color="#668F3C" roughness={0.95} />
+        <meshStandardMaterial key={winter ? 1 : 0} map={lawn} color={winter ? '#EEF3FA' : '#668F3C'} roughness={winter ? 0.9 : 0.95} />
       </mesh>
       {rings.map(({ inner, outer, t }) => (
         <mesh key={inner} rotation-x={-Math.PI / 2} position-y={0.015} receiveShadow>
@@ -311,12 +313,12 @@ function Ground({ low }: { low: boolean }) {
         <ringGeometry args={[FOUNTAIN.r + 0.05, FOUNTAIN.r + 1.7, 64]} />
         <meshStandardMaterial map={round} color="#EBD2AE" roughness={0.9} />
       </mesh>
-      {!low && <Hills />}
+      {!low && <Hills winter={winter} />}
     </group>
   )
 }
 
-function Hills() {
+function Hills({ winter }: { winter: boolean }) {
   const geo = useMemo(() => {
     const g = mergeVertices(new IcosahedronGeometry(1, 4))
     const p = g.attributes.position
@@ -339,7 +341,7 @@ function Hills() {
     <>
       {hills.map((h, i) => (
         <mesh key={i} geometry={geo} position={h.p} scale={h.s}>
-          <meshStandardMaterial color={i % 2 ? '#5E8247' : '#6D8F52'} roughness={1} />
+          <meshStandardMaterial color={winter ? (i % 2 ? '#DCE4EE' : '#E8EEF5') : i % 2 ? '#5E8247' : '#6D8F52'} roughness={1} />
         </mesh>
       ))}
     </>
@@ -444,22 +446,9 @@ function FountainWater({ low }: { low: boolean }) {
  * Lamp posts along the garden paths: down both sides of the central path, round the fountain walkway and along
  * the two ring walks. They light up (glowing heads, warm pools on the ground) as the evening comes on.
  */
-function GardenLamps({ low }: { low: boolean }) {
+function GardenLamps({ low, winter }: { low: boolean; winter: boolean }) {
   const lamp = useLamp()
-  const spots = useMemo(() => {
-    const out: V3[] = []
-    // the central path, entrance to terrace stairs, either side (clear of the fountain walkway)
-    // (on the grass either side of the inner gallery's floor ring, r 18–24, which runs on across its open front)
-    for (const z of [11, 15, 17, 25.3]) for (const s of [-1, 1]) out.push([s * 2.15, 0, z]) // the reception dome starts at z ≈ 27
-    for (const s of [-1, 1]) out.push([s * 2.15, 0, STAIRS.z1 + 0.7])                  // at the foot of the terrace stairs
-    for (const s of [-1, 1]) out.push([s * 2.15, 0, 45.5], [s * 2.6, 0, PATH_END + 0.6]) // the entrance path and the bay at its end
-    // round the fountain walkway, leaving the path ends open
-    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + Math.PI / 8; out.push([FOUNTAIN.x + Math.cos(a) * (FOUNTAIN.r + 2.05), 0, FOUNTAIN.z + Math.sin(a) * (FOUNTAIN.r + 2.05)]) }
-    // the walk between the galleries and the one round the outside
-    for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2 + 0.08; if (Math.abs(Math.atan2(Math.sin(a - FRONT), Math.cos(a - FRONT))) < 0.18) continue; out.push(polar(a, 28.0)) }
-    for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2 + 0.05; if (Math.abs(Math.atan2(Math.sin(a - FRONT), Math.cos(a - FRONT))) < 0.1) continue; out.push(polar(a, 40.1)) }
-    return out
-  }, [])
+  const spots = useMemo(() => lampGroups().all, [])
   const posts = useMemo(() => spots.map(p => ({ p: [p[0], 1.1, p[2]] as V3 })), [spots])
   const heads = useMemo(() => spots.map(p => ({ p: [p[0], 2.3, p[2]] as V3 })), [spots])
   const caps = useMemo(() => spots.map(p => ({ p: [p[0], 2.58, p[2]] as V3 })), [spots])
@@ -469,12 +458,14 @@ function GardenLamps({ low }: { low: boolean }) {
   const glass = useMemo(() => new MeshStandardMaterial({ color: '#FFE7B8', emissive: '#FFB45A', roughness: 0.4 }), [])
   useEffect(() => { glass.emissiveIntensity = 0.15 + 4 * lamp }, [glass, lamp])
   const pool = useMemo(lightPoolTexture, [])
+  const stripes = useMemo(candyStripeTexture, [])
   const noRay = () => null
   return (
     <group>
       <instancedMesh ref={refs.posts} args={[undefined, undefined, posts.length]} castShadow={!low} raycast={noRay}>
         <cylinderGeometry args={[0.045, 0.07, 2.2, 8]} />
-        <meshStandardMaterial color="#2E2A26" roughness={0.5} metalness={0.6} />
+        {/* in December the posts are striped like candy canes */}
+        {winter ? <meshStandardMaterial key="w" map={stripes} roughness={0.4} /> : <meshStandardMaterial key="g" color="#2E2A26" roughness={0.5} metalness={0.6} />}
       </instancedMesh>
       <instancedMesh ref={refs.heads} args={[undefined, undefined, heads.length]} material={glass} raycast={noRay}>
         <cylinderGeometry args={[0.13, 0.1, 0.36, 6]} />
@@ -877,6 +868,7 @@ export function SanctuaryWorld({ time, interior: inRoom, cutaway = false, low, d
   // the walkable hall (roof off), and everywhere outdoors at night: the warm lamp fill, so night stays bright and readable
   const lampFill = ((inRoom && cutaway) || (time === 'night' && !inRoom)) && t.lamp > 0
   const m = useMaterials(low)
+  const winter = usePlazaSeason() === 'winter'
   const sign = useMemo(() => signTexture('🐾 Mepawry Sanctuary 🐾', { w: 900, h: 160, bg: '#F6EFE2', fg: '#3E2A1A', font: 'italic 700 70px Georgia, serif' }), [])
   return (
     <>
@@ -897,13 +889,13 @@ export function SanctuaryWorld({ time, interior: inRoom, cutaway = false, low, d
       <Environment key={time} resolution={256} frames={1}>
         <Sky sunPosition={t.skySun ?? t.sun} turbidity={t.sky[0]} rayleigh={t.sky[1]} mieCoefficient={t.sky[2]} mieDirectionalG={0.88} />
         <Lightformer intensity={t.envSun} color={t.color} position={t.sun} scale={[18, 12, 1]} />
-        <Lightformer intensity={time === 'night' ? 0.1 : 0.8} color="#5E8A36" position={[0, -4, 0]} rotation-x={-Math.PI / 2} scale={[200, 200, 1]} />
+        <Lightformer intensity={time === 'night' ? 0.1 : 0.8} color={winter ? '#DCE6F0' : '#5E8A36'} position={[0, -4, 0]} rotation-x={-Math.PI / 2} scale={[200, 200, 1]} />
       </Environment>
 
       <LampContext.Provider value={t.lamp}>
       <RoofContext.Provider value={!cutaway}>
       <group onClick={onFloor && (e => { if (e.delta < 6) { e.stopPropagation(); onFloor({ x: e.point.x, z: e.point.z }) } })}>
-        <Ground low={low} />
+        <Ground low={low} winter={winter} />
         <FlattenTori>
           {RINGS.map(g => <Gallery key={g.r} {...g} m={m} demo={demo} />)}
         </FlattenTori>
@@ -911,13 +903,18 @@ export function SanctuaryWorld({ time, interior: inRoom, cutaway = false, low, d
         <EntranceHall at={[DOME.x, DOME.z]} r={DOME.r} />
         {SIDE_DOORS.map(a => <SideDoor key={a} a={a} m={m} />)}
         <VipPavilion m={m} vip={vip} />
-        <group position={[FOUNTAIN.x, 0, FOUNTAIN.z]}><Fountain m={m} low={low} /></group>
-        <GardenLamps low={low} />
-        <Willow at={[-11, 1]} />
-        <Willow at={[12, -1]} />
+        <GardenLamps low={low} winter={winter} />
         <Trees low={low} />
-        <Flowers low={low} />
-        <Hedges />
+        {/* December (or the admin's choice): the snowy Christmas plaza; the rest of the year, the garden */}
+        {winter ? <WinterPlaza low={low} stone={m.fountain} /> : (
+          <>
+            <group position={[FOUNTAIN.x, 0, FOUNTAIN.z]}><Fountain m={m} low={low} /></group>
+            <Willow at={[-11, 1]} />
+            <Willow at={[12, -1]} />
+            <Flowers low={low} />
+            <Hedges />
+          </>
+        )}
       </group>
         {children}
       </RoofContext.Provider>

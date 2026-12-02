@@ -11,6 +11,7 @@ import { flowerById } from '@/lib/flowers'
 import type { Floor, GlobalStats, GuestbookEntry, Pet, Profile, Species, TributeType } from '@/types'
 import { FLOOR_CAPACITY, OPEN_NEXT_AT_FREE, VIP_CAPACITY } from '@/components/3d/sanctuary/plan'
 import { decodeSlug, firstFreeSlug, getFloorName, slugBase } from '@/lib/utils'
+import { isSeasonMode, SEASON_KEY, type SeasonMode } from '@/lib/season'
 import { FREE_GIFT_COOLDOWN_DAYS, FREE_GIFT_SHOWS_DAYS, SPECIAL_GIFT_SHOWS_DAYS, giftById, type LeftGift } from '@/lib/gifts'
 
 const g = globalThis as typeof globalThis & { __pmDb?: SupabaseClient }
@@ -560,4 +561,10 @@ export async function setDecor(petId: string, decor: { frame?: unknown; backdrop
   if (decor.backdrop !== undefined) { if (!BACKDROPS.some(b => b.id === decor.backdrop)) return null; patch.backdrop = String(decor.backdrop) }
   if (!Object.keys(patch).length) return null
   return must(await db().from('pets').update(patch).eq('id', petId).select().maybeSingle())
+}
+
+/** The plaza's season setting from /admin; 'auto' (follow the date) when it was never set. */
+export async function getSeasonMode(): Promise<SeasonMode> {
+  const { data } = await db().from('site_settings').select('value').eq('key', SEASON_KEY).maybeSingle()
+  return isSeasonMode(data?.value) ? data.value : 'auto'
 }

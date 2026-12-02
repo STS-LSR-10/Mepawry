@@ -19,6 +19,7 @@ SQL files are numbered in the order they were made. Run them in **Supabase → S
 | `014_diary.sql` | The owner's diary, and thanking guestbook messages |
 | `015_flower_kinds.sql` | Flowers come in kinds, one a day per visitor |
 | `016_name_slugs.sql` | Shrine addresses from the pet's name; old addresses still open |
+| `017_site_settings.sql` | Site-wide switches set from /admin (the plaza's season look) |
 
 **Existing database:** run only the numbered files after the last one you ran.
 Every file is safe to run more than once.

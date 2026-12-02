@@ -9,6 +9,8 @@ import { getUser, isAdmin, isAdminEmail } from '@/lib/auth'
 import { accessEmail } from '@/lib/accessAuth'
 import { aiCosts, PERIODS, purchaseStats, range, visitorStats, WORKERS_FREE_NEURONS, type Period } from '@/lib/adminStats'
 import { flagEmoji } from '@/lib/utils'
+import { getSeasonMode } from '@/lib/data'
+import { SeasonControl } from './SeasonControl'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Admin — Mepawry', robots: { index: false, follow: false } }
@@ -25,7 +27,7 @@ const usd = (n: number) => `$${n > 0 && n < 1 ? n.toFixed(4) : n.toFixed(2)}`
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   if (!isAdminEmail(await accessEmail()) && !isAdmin(await getUser())) notFound()
   const p: Period = PERIODS.includes((await searchParams).p as Period) ? ((await searchParams).p as Period) : 'day'
-  const [visits, sales, ai] = await Promise.all([visitorStats(p), purchaseStats(p), aiCosts()])
+  const [visits, sales, ai, season] = await Promise.all([visitorStats(p), purchaseStats(p), aiCosts(), getSeasonMode()])
   const { from, to } = range(p)
   const maxDay = Math.max(1, ...visits.days.map(d => d.n))
   const freePct = Math.min(100, (ai.workers.neuronsToday / WORKERS_FREE_NEURONS) * 100)
@@ -49,6 +51,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             ))}
           </nav>
         </div>
+
+        {/* ── the plaza's season look ── */}
+        <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-[#EFE4D4]">
+          <h2 className="font-serif text-xl font-bold">🎄 ลานกลาง</h2>
+          <SeasonControl initial={season} />
+        </section>
 
         {/* ── visitors ── */}
         <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-[#EFE4D4]">
