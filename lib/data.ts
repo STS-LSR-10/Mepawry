@@ -337,12 +337,15 @@ export async function leaveFlower(petId: string, visitorId: unknown, visitorName
   return data
 }
 
-/** The kinds of the last dozen flowers left for this pet, newest first (older flowers, from before kinds, are null). */
+/** The kinds of flower in the vase now, newest first: ones left in the last 3 days (ones from before kinds aren't shown). */
 export async function getRecentFlowers(petId: string): Promise<(string | null)[]> {
   if (!isUuid(petId)) return []
-  const rows = must(await db().from('tributes').select('item').eq('pet_id', petId).eq('type', 'flower').order('created_at', { ascending: false }).limit(12)) as { item: string | null }[] | null
+  const since = new Date(Date.now() - FLOWER_DAYS * 86_400_000).toISOString() // a flower stays in the vase 3 days
+  const rows = must(await db().from('tributes').select('item').eq('pet_id', petId).eq('type', 'flower').not('item', 'is', null).gte('created_at', since).order('created_at', { ascending: false }).limit(12)) as { item: string | null }[] | null
   return (rows ?? []).map(r => r.item)
 }
+
+export const FLOWER_DAYS = 3
 
 /** Candles lit for this pet in the last 24 hours (how tall its candle stands). */
 export async function getCandlesToday(petId: string): Promise<number> {

@@ -30,7 +30,7 @@ export default function VasePreview() {
         </Environment>
         <mesh rotation-x={-Math.PI / 2} receiveShadow><planeGeometry args={[2, 2]} /><meshStandardMaterial color="#F3EADB" roughness={0.8} /></mesh>
         <Old n={n} />
-        <FlowerVase at={[0.16, 0, 0]} stems={n} kinds={mix ? FLOWERS.map(f => f.id) : []} />
+        <FlowerVase at={[0.16, 0, 0]} kinds={mix ? FLOWERS.map(f => f.id) : FLOWERS.slice(0, n).map(f => f.id)} />
         <ContactShadows position={[0, 0.001, 0]} opacity={0.4} scale={1.2} blur={2} far={0.5} />
         <OrbitControls target={[0, 0.22, 0]} />
       </Canvas>
