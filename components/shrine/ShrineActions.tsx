@@ -1,7 +1,8 @@
 'use client'
 // components/shrine/ShrineActions.tsx — Star a memorial (kept in this browser) and save or share a picture of the shrine.
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useT } from '@/lib/i18n'
 import { toggleStar, useStars } from '@/lib/stars'
 import { SITE, flagEmoji, formatYears } from '@/lib/utils'
@@ -11,6 +12,13 @@ export function ShrineActions({ pet }: { pet: Pet }) {
   const t = useT()
   const starred = useStars().some(s => s.slug === pet.slug)
   const [busy, setBusy] = useState(false)
+  // Visiting someone else's shrine: a way home to your own (the newest, if you have several)
+  const [mine, setMine] = useState<Pet | null>(null)
+  useEffect(() => {
+    fetch('/api/me/pets', { cache: 'no-store' }).then(r => (r.ok ? r.json() : { pets: [] }))
+      .then((d: { pets?: Pet[] }) => { const ps = d.pets ?? []; setMine(ps.some(p => p.id === pet.id) ? null : ps[0] ?? null) })
+      .catch(() => {})
+  }, [pet.id])
 
   const star = () => toggleStar({ slug: pet.slug, name: pet.name, species: pet.species, photo: pet.primary_photo_url })
 
@@ -34,6 +42,15 @@ export function ShrineActions({ pet }: { pet: Pet }) {
   const btn = 'grid h-11 w-11 place-items-center rounded-full text-2xl text-[#FAF7F2] transition hover:bg-white/10 disabled:opacity-50'
   return (
     <div className="flex gap-0.5 justify-self-end">
+      {mine && (
+        <Link href={`/${mine.slug}`} aria-label={`${t('Take me to my pet')}: ${mine.name}`} title={`${t('Take me to my pet')}: ${mine.name}`} className={btn}>
+          {/* a little house with a paw print on it: home to your own shrine */}
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden>
+            <path d="M3 11l9-7.5 9 7.5" /><path d="M5.5 9.5V20h13V9.5" />
+            <g fill="currentColor" stroke="none"><ellipse cx="12" cy="16.6" rx="2.3" ry="1.8" /><circle cx="9.3" cy="13.6" r="0.95" /><circle cx="11" cy="12.1" r="0.95" /><circle cx="13" cy="12.1" r="0.95" /><circle cx="14.7" cy="13.6" r="0.95" /></g>
+          </svg>
+        </Link>
+      )}
       <button onClick={star} aria-pressed={starred} aria-label={t(starred ? 'Remove star' : 'Star this memorial')} title={t(starred ? 'Remove star' : 'Star this memorial')} className={btn}>
         <span className={starred ? 'text-[#F2C14E]' : ''} aria-hidden>{starred ? '★' : '☆'}</span>
       </button>
