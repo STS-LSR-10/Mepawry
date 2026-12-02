@@ -42,6 +42,7 @@ function dimsFor(vip: boolean) {
   const OPEN = { half: W / 2 - 0.18, rise: vip ? 0.42 : 0.34, bottom: -H / 2 + 0.1 } // the opening (and so the inside)
   return {
     W, H, DP, OUT, OPEN, SPRING: H / 2 - 0.17, FLOOR: OPEN.bottom, BACK: -DP / 2 + 0.05,
+    FRONT: DP / 2 - 0.13, // the vase, candle and name plate stand along the front edge, leaving the floor behind them free
     SHELF_Y: vip ? [0.62, 0.12, -0.38] : [0.38, -0.18], SHELF_X: vip ? 1.07 : 0.78, SHELF_W: vip ? 0.6 : 0.5, // gifts per shelf, spacing and size: free ones 3 to a shelf; bought ones 2, big enough to nearly reach the shelf above
     FREE_GIFT: { dx: [0, -1, 1].map(i => i * (vip ? 0.2 : 0.16)), size: vip ? 0.3 : 0.24, gap: vip ? 0.2 : 0.16 },
     PAID_GIFT: { dx: [-1, 1].map(i => i * (vip ? 0.16 : 0.13)), size: vip ? 0.44 : 0.38, gap: vip ? 0.32 : 0.26 },
@@ -277,9 +278,9 @@ function Cabinet({ d, pet, candlesToday, flowers, vase, gifts, low }: { d: Dims;
       {/* one of each kind, with how many were left: free on the left, bought on the right */}
       {shelved.map(({ id, n, size, fit, at }) =>
         <GiftSprite key={`${id}${n}`} emoji={giftById(id)?.emoji ?? '🎁'} img={giftById(id)?.img} at={at} count={n} size={size} fit={fit} />)}
-      <FlowerVase at={[-d.ITEM_X, FLOOR + 0.024, 0.02]} stems={5 + Math.min(flowers, 7)} kinds={vase} />
-      <PillarCandle at={[d.ITEM_X, FLOOR + 0.024, 0.02]} today={candlesToday} glow={glow} m={m} low={low} soft={!!grand} />
-      <group position={[0, FLOOR + 0.024, 0.1]}>
+      <FlowerVase at={[-d.ITEM_X, FLOOR + 0.024, d.FRONT]} stems={5 + Math.min(flowers, 7)} kinds={vase} />
+      <PillarCandle at={[d.ITEM_X, FLOOR + 0.024, d.FRONT]} today={candlesToday} glow={glow} m={m} low={low} soft={!!grand} />
+      <group position={[0, FLOOR + 0.024, d.FRONT + 0.04]}>
         {[-0.28, 0.28].map(x => <mesh key={x} position={[x, 0.03, 0]} material={m.gold}><boxGeometry args={[0.05, 0.06, 0.05]} /></mesh>)}
         {/* a big brass plate, leaning back a little: the name, and their flag and years */}
         <group position={[0, 0.2 * (vip ? 1.3 : 1), 0]} rotation-x={-0.12} scale={vip ? 1.3 : 1}>
