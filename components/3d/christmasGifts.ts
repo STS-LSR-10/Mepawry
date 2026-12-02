@@ -10,10 +10,10 @@ import {
 
 type V3 = [number, number, number]
 
-const std = (color: string, roughness = 0.6, metalness = 0) => new MeshStandardMaterial({ color, roughness, metalness })
-const gold = () => std('#D4A84B', 0.28, 0.9)
+export const std = (color: string, roughness = 0.6, metalness = 0) => new MeshStandardMaterial({ color, roughness, metalness })
+export const gold = () => std('#D4A84B', 0.28, 0.9)
 
-function mesh(geo: BufferGeometry, mat: Material, p?: V3, r?: V3, s?: V3) {
+export function mesh(geo: BufferGeometry, mat: Material, p?: V3, r?: V3, s?: V3) {
   const m = new Mesh(geo, mat)
   if (p) m.position.set(...p)
   if (r) m.rotation.set(...r)
@@ -21,9 +21,9 @@ function mesh(geo: BufferGeometry, mat: Material, p?: V3, r?: V3, s?: V3) {
   m.castShadow = true; m.receiveShadow = true
   return m
 }
-const tube = (pts: V3[], r: number, mat: Material) => mesh(new TubeGeometry(new CatmullRomCurve3(pts.map(p => new Vector3(...p))), 32, r, 8, false), mat)
+export const tube = (pts: V3[], r: number, mat: Material) => mesh(new TubeGeometry(new CatmullRomCurve3(pts.map(p => new Vector3(...p))), 32, r, 8, false), mat)
 
-function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, repeat?: [number, number]) {
+export function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, repeat?: [number, number]) {
   const c = document.createElement('canvas'); c.width = w; c.height = h
   draw(c.getContext('2d')!)
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4

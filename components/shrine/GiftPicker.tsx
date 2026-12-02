@@ -353,7 +353,7 @@ function FooterRow({ icon, title, sub, children }: { icon: React.ReactNode; titl
   )
 }
 
-const FRAME_GROUPS = [['classic', 'Metal and wood'], ['plain', 'Plain colours'], ['pattern', 'Patterned']] as const
+const FRAME_GROUPS = [['classic', 'Metal and wood'], ['pastel', 'Pastels'], ['plain', 'Plain colours'], ['pattern', 'Patterned']] as const
 
 /** Frames as little framed cards: the swatch is the frame, cream inside, a paw where the portrait goes. */
 function FrameGrid({ frames, current, picked, onPick }: { frames: FrameStyle[]; current: string; picked?: string; onPick: (f: FrameStyle) => void }) {

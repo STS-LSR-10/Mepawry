@@ -9,6 +9,8 @@ import { giftById } from '@/lib/gifts'
 import { buildFir, disposeAll } from './sanctuary/WinterPlaza'
 import { GiftSprite } from './ShrineCabinet'
 import { CHRISTMAS_MODELS } from './christmasGifts'
+import { EVERYDAY_MODELS } from './everydayGifts'
+import { SPECIAL_MODELS } from './specialGifts'
 
 type V3 = [number, number, number]
 
@@ -58,7 +60,7 @@ function buildTree() {
   return unit
 }
 
-const MODELS: Record<string, () => Group> = { tree: buildTree, ...CHRISTMAS_MODELS }
+const MODELS: Record<string, () => Group> = { tree: buildTree, ...CHRISTMAS_MODELS, ...EVERYDAY_MODELS, ...SPECIAL_MODELS }
 
 /**
  * A model on a gift's spot: its foot where the sprite's picture would stand, as tall as the picture unless that would

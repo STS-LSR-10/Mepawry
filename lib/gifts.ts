@@ -81,6 +81,11 @@ export const GIFTS: Gift[] = [
     ['lotus', '🪷', 'A lotus', 35], ['wings', '😇', 'Angel wings', 45, undefined, '/gifts/angel-wings.svg'],
     ['shootingstar', '🌠', 'A shooting star', 45], ['windchime', '🎐', 'A wind chime', 35],
     ['balloons', '🎈', 'Balloons', 35], ['daisies', '🌼', 'Daisies', 35],
+    ['jasmine', '💮', 'A jasmine garland', 35], ['elephant', '🐘', 'A lucky elephant', 45],
+    ['collar', '🏅', 'A golden name tag', 45], ['musicbox', '🎶', 'A music box', 45],
+    ['snowglobe', '🔮', 'A snow globe', 45], ['cranes', '🦢', 'Paper cranes', 35],
+    ['bubbletea', '🧋', 'Bubble tea', 35], ['blossom', '🌸', 'A cherry blossom branch', 45],
+    ['skylantern', '🏮', 'A wish lantern', 35], ['trophy', '🏆', 'Best friend trophy', 45],
   ]),
 ]
 
@@ -103,8 +108,8 @@ export interface LeftGift {
  *  full, small and medium ones stand on the floor behind the name plate. Free or bought doesn't matter. */
 export type GiftPlace = 's' | 'm' | 'l' | 'top' | 'hang'
 const PLACE: Record<string, GiftPlace> = {
-  ...Object.fromEntries(['tree', 'snowman', 'reindeer', 'sleigh', 'kadomatsu', 'bouquet', 'roses', 'sunflowers', 'tulips', 'daisies', 'balloons', 'lotus'].map(id => [id, 'l'])),
-  ...Object.fromEntries(['cake', 'chicken', 'watermelon', 'pancakes', 'bowl', 'honey', 'teddy', 'box', 'bed', 'kite', 'lantern', 'books', 'frisbee',
+  ...Object.fromEntries(['tree', 'snowman', 'reindeer', 'sleigh', 'kadomatsu', 'blossom', 'bouquet', 'roses', 'sunflowers', 'tulips', 'daisies', 'balloons', 'lotus'].map(id => [id, 'l'])),
+  ...Object.fromEntries(['jasmine', 'elephant', 'musicbox', 'snowglobe', 'cranes', 'skylantern', 'trophy', 'cake', 'chicken', 'watermelon', 'pancakes', 'bowl', 'honey', 'teddy', 'box', 'bed', 'kite', 'lantern', 'books', 'frisbee',
     'present', 'bells', 'scarf', 'cocoa', 'snowflake', 'candycane', 'fireworks', 'sparklers', 'popper', 'confetti', 'angpao',
     'rainbow', 'star', 'moon', 'halo', 'crown', 'sparkles', 'dove', 'heart', 'wings', 'shootingstar', 'windchime'].map(id => [id, 'm'])),
   wreath: 'top', stocking: 'hang',

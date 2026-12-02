@@ -29,7 +29,13 @@ import { SLOTS } from './sanctuary/plan'
 
 type V3 = [number, number, number]
 
-const PAINT_TONE = 0.55 // how much painted frames are darkened to match their swatch under the spotlight
+/**
+ * Painted (non-metal) frames are drawn without tone mapping, with their colour scaled per channel so that, under the
+ * cabinet's warm lights, the frame comes out the colour of its swatch in the picker (measured: a white frame read back
+ * from the canvas). Tone mapping would wash pastels out and shift their hue.
+ */
+export const PAINT_GAIN: [number, number, number] = [0.526, 0.664, 0.91]
+const painted = (c: Color) => new Color(c.r * PAINT_GAIN[0], c.g * PAINT_GAIN[1], c.b * PAINT_GAIN[2])
 const DOOR_OPEN = (145 * Math.PI) / 180 // the doors stand open at 145°: swung right back, folded out to the sides, clear of the inside
 
 /**
@@ -159,7 +165,7 @@ function Cabinet({ d, pet, candlesToday, flowers, vase, gifts, low }: { d: Dims;
   // painted (non-metal) frames sit right under the cabinet's spotlight, which washed them out next to their swatch:
   // tone them down so they read as the colour you picked
   const frameMat = useMemo(() => new MeshStandardMaterial({
-    color: style.metalness > 0.5 ? style.color : new Color(style.color).multiplyScalar(PAINT_TONE), envMapIntensity: style.metalness > 0.5 ? 1 : 0.3, metalness: low ? Math.min(style.metalness, 0.45) : style.metalness, roughness: style.metalness > 0.5 ? style.roughness : Math.max(style.roughness, 0.8),
+    color: style.metalness > 0.5 ? style.color : painted(new Color(style.color)), envMapIntensity: style.metalness > 0.5 ? 1 : 0.3, toneMapped: style.metalness > 0.5, metalness: low ? Math.min(style.metalness, 0.45) : style.metalness, roughness: style.metalness > 0.5 ? style.roughness : Math.max(style.roughness, 0.8),
     emissive: style.metalness > 0.5 ? '#4A3205' : '#000000', emissiveIntensity: low ? 0.6 : 0.25,
   }), [style, low])
   useEffect(() => () => frameMat.dispose(), [frameMat])
@@ -346,7 +352,7 @@ function Portrait({ d, photo, frame, style }: { d: Dims; photo: Texture; frame: 
     const tile = FRAME_TILE[style.pattern!] ?? DEFAULT_FRAME_TILE, map = framePatternTexture(style.pattern!)
     if (style.pattern === 'oak' && w > h) { map.center.set(0.5, 0.5); map.rotation = Math.PI / 2; map.repeat.set(h / tile, w / tile) } // grain along the bar
     else map.repeat.set(w / tile, h / tile)
-    return new MeshStandardMaterial({ map, color: new Color(1, 1, 1).multiplyScalar(PAINT_TONE), envMapIntensity: 0.3, metalness: style.metalness, roughness: Math.max(style.roughness, 0.75) })
+    return new MeshStandardMaterial({ map, color: painted(new Color(1, 1, 1)), toneMapped: false, envMapIntensity: 0.3, metalness: style.metalness, roughness: Math.max(style.roughness, 0.75) })
   }) : null, [style, bars])
   useEffect(() => () => barMats?.forEach(m => { m.map?.dispose(); m.dispose() }), [barMats])
   return (
