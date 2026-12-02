@@ -136,7 +136,7 @@ function TributeButton({ emoji, label, count, active, glow, highlight, onClick, 
     <button
       onClick={onClick}
       className={cn(
-        'relative flex min-w-[4.75rem] flex-shrink-0 flex-col items-center gap-1 rounded-2xl border px-2 pb-1.5 pt-2 transition-all duration-150',
+        'relative flex min-w-[3.9rem] flex-shrink-0 flex-col items-center gap-0.5 rounded-xl border px-1.5 pb-1 pt-1.5 transition-all duration-150',
         'hover:bg-white/10 active:scale-95',
         highlight ? 'border-[#D9823B] bg-[#FDF0E5] text-[#C67129]' : 'border-transparent text-[#FAF7F2]',
         active && 'border-[#D9823B]/70 bg-[#D9823B]/15',
@@ -145,10 +145,10 @@ function TributeButton({ emoji, label, count, active, glow, highlight, onClick, 
       aria-label={ariaLabel ?? t(label)}
       aria-pressed={active}
     >
-      <span className={cn('text-[1.9rem] leading-none', glow && 'candle-flame')} aria-hidden>{emoji}</span>
-      <span className="whitespace-nowrap text-xs font-semibold">{t(label)}</span>
+      <span className={cn('text-[1.5rem] leading-none', glow && 'candle-flame')} aria-hidden>{emoji}</span>
+      <span className="whitespace-nowrap text-[11px] font-semibold">{t(label)}</span>
       {count !== undefined && count > 0 && (
-        <span aria-hidden className="absolute -top-2 left-1/2 ml-1 min-w-[1.6rem] rounded-full bg-[#D9823B] px-1.5 py-0.5 text-center text-[11px] font-bold leading-none text-white shadow-md tabular-nums">
+        <span aria-hidden className="absolute -top-2 left-1/2 ml-1 min-w-[1.4rem] rounded-full bg-[#D9823B] px-1.5 py-0.5 text-center text-[10px] font-bold leading-none text-white shadow-md tabular-nums">
           {formatCount(count)}
         </span>
       )}

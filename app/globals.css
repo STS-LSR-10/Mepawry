@@ -128,3 +128,7 @@ body {
 .splash-glow { animation: splash-breathe 3s ease-in-out infinite; }
 @keyframes splash-breathe { 0%, 100% { opacity: .6; transform: scale(.95) } 50% { opacity: 1; transform: scale(1.05) } }
 @media (prefers-reduced-motion: reduce) { .splash-glow { animation: none } }
+
+/* Hide the scrollbar but keep swipe scrolling */
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }

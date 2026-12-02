@@ -230,7 +230,7 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
             <span aria-hidden>🕯️🌸🎁</span><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 15l6-6 6 6" /></svg>
           </button>
         ) : (
-        <div className="glass relative rounded-3xl border border-white/20 p-2 shadow-2xl">
+        <div className="glass relative max-w-full rounded-3xl border border-white/20 p-1.5 shadow-2xl">
           <button onClick={() => foldBar(false)} aria-label={t('Hide the buttons')} className="absolute -top-3 right-3 grid h-6 w-10 place-items-center rounded-full border border-white/20 bg-[#2A1E17]/80 text-xs text-[#FAF7F2] backdrop-blur"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg></button>
           <TributeToolbar
             candleCount={candles}
