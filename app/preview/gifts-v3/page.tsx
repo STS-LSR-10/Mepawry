@@ -12,7 +12,8 @@ import { giftById } from '@/lib/gifts'
 
 // ?sheet=<n> checks that sheet (0 = the first); a new sheet's cell order is set in components/3d/giftSheet.ts
 const SHEET = SHEETS[typeof window === 'undefined' ? 0 : Number(new URLSearchParams(location.search).get('sheet') ?? 0)] ?? SHEETS[0]
-const IDS = SHEET.cells.flat()
+const IDS = SHEET.cells.flat().filter(Boolean)
+const COLS = Math.max(...SHEET.cells.map(r => r.length))
 
 function Item({ build, at }: { build: () => Group; at: [number, number, number] }) {
   const g = useMemo(build, [build])
@@ -21,11 +22,11 @@ function Item({ build, at }: { build: () => Group; at: [number, number, number] 
 
 function Sheet({ onCut }: { onCut: (m: Record<string, () => Group>) => void }) {
   const { scene } = useGLTF(SHEET.url)
-  const models = useMemo(() => cutSheet(scene as unknown as Group, SHEET.cells), [scene])
+  const models = useMemo(() => cutSheet(scene as unknown as Group, SHEET), [scene])
   useEffect(() => onCut(models), [models, onCut])
   return (
     <>
-      {IDS.map((id, i) => <Item key={id} build={models[id]} at={[(i % 3) * 1.25 + 0.6, 1.1 - Math.floor(i / 3) * 1.35, 0]} />)}
+      {IDS.map((id, i) => <Item key={id} build={models[id]} at={[(i % COLS) * 1.25 + 0.6, 1.1 - Math.floor(i / COLS) * 1.35, 0]} />)}
     </>
   )
 }
@@ -39,7 +40,7 @@ export default function GiftsV3() {
     <main style={{ minHeight: '100vh', background: '#F4EBDD', color: '#2A1E17', fontFamily: 'system-ui', padding: 16 }}>
       <h1 style={{ fontSize: 16, margin: '0 0 8px' }}>In the shrine · left: today · right: new (from your model)</h1>
       <div style={{ height: 560, borderRadius: 16, background: '#FBF6EC' }}>
-        <Canvas camera={{ position: [0, 0, 8.2], fov: 40 }} dpr={[1, 2]}>
+        <Canvas camera={{ position: [0, 0, 3 + COLS * 2.2], fov: 40 }} dpr={[1, 2]}>
           <ambientLight intensity={0.3} color="#FFD9B5" />
           <hemisphereLight args={['#FFE9D0', '#3A2414', 0.35]} />
           <directionalLight position={[-2.2, 3, 4]} intensity={1.6} color="#FFE3C2" />
@@ -48,7 +49,7 @@ export default function GiftsV3() {
             <Lightformer intensity={2} color="#FFF0DC" position={[0, 0, 5]} scale={[6, 4, 1]} />
           </Environment>
           <group position={[0, -0.4, 0]}>
-            {IDS.map((id, i) => <Item key={id} build={EVERYDAY_MODELS[id]} at={[(i % 3) * 1.25 - 3.4, 1.1 - Math.floor(i / 3) * 1.35, 0]} />)}
+            {IDS.map((id, i) => EVERYDAY_MODELS[id] && <Item key={id} build={EVERYDAY_MODELS[id]} at={[(i % COLS) * 1.25 - COLS * 1.25 - 0.4, 1.1 - Math.floor(i / COLS) * 1.35, 0]} />)}
             <Suspense fallback={null}><Sheet onCut={setModels} /></Suspense>
           </group>
           <OrbitControls />
@@ -56,7 +57,7 @@ export default function GiftsV3() {
       </div>
       <h1 style={{ fontSize: 16, margin: '14px 0 8px' }}>Gift menu · top: today (emoji) · bottom: new (same 3D model)</h1>
       {[0, 1].map(row => (
-        <div key={row} style={{ display: 'grid', gridTemplateColumns: 'repeat(9, 84px)', gap: 6, marginBottom: 6 }}>
+        <div key={row} style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 84px)', gap: 6, marginBottom: 6 }}>
           {IDS.map((id, i) => (
             <div key={id} style={{ background: '#fff', borderRadius: 14, padding: 6, textAlign: 'center', boxShadow: '0 0 0 1px #EFE4D4' }}>
               <div style={{ width: 56, height: 56, margin: '0 auto', borderRadius: 999, background: '#FAF3E8', display: 'grid', placeItems: 'center', fontSize: 32 }}>
