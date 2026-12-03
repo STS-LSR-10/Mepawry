@@ -89,13 +89,6 @@ export const GIFTS: Gift[] = [
   ]),
 ]
 
-/** Gifts sculpted in a sheet model (components/3d/giftSheet.ts): the menu shows a picture rendered from that model. */
-const SCULPTED = ['chicken', 'egg', 'sushi', 'honey', 'cake', 'sausage', 'pancakes', 'banana', 'watermelon',
-  'treat', 'bowl', 'fish', 'sweetfish', 'cheese', 'cookie', 'carrot', 'milk', 'cupcake', 'icecream', 'apple', 'strawberry',
-  'stone', 'butterfly', 'ribbon', 'bed', 'lantern', 'plant', 'books', 'nightlight', 'tea', 'clover', 'shell', 'mushroom',
-  'ball', 'teddy', 'yarn', 'mouse', 'duck', 'frisbee', 'feather', 'box', 'sock', 'stick', 'yoyo', 'kite']
-for (const g of GIFTS) if (SCULPTED.includes(g.id)) g.img = `/gifts/3d/${g.id}.webp`
-
 export const giftById = (id: string) => GIFTS.find(x => x.id === id)
 
 /** Gifts on offer on this date (seasonal specials come and go). */

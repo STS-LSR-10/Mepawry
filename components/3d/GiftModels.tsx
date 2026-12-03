@@ -83,10 +83,11 @@ function SheetGift({ sheet, id, ...spot }: { sheet: GiftSheet; id: string; at: V
   return <Model build={build} shared {...spot} />
 }
 
-/** A gift in the shrine: its sculpted model, else its built model, else its picture (also shown while a sheet loads). */
+/** A gift in the shrine: free ones as their picture; bought ones as their sculpted model, else its built model, else its picture (also shown while a sheet loads). */
 export function GiftItem({ id, at, size = 0.22, fit = 1, deep = 0.4 }: { id: string; at: V3; size?: number; fit?: number; deep?: number }) {
   const gift = giftById(id)
   const picture = <GiftSprite emoji={gift?.emoji ?? '🎁'} img={gift?.img} at={at} size={size} fit={fit} />
+  if (!gift?.price) return picture // free gifts stay their emoji picture (the 3D versions looked off)
   const sheet = sheetOf(id)
   if (sheet) return <Suspense fallback={picture}><SheetGift sheet={sheet} id={id} at={at} size={size} fit={fit} deep={deep} /></Suspense>
   const build = MODELS[id]
