@@ -3,7 +3,8 @@
 // Each model stands on the spot its sprite would (foot at the bottom of the sprite), about as tall. Gifts without a
 // model yet still show as their emoji (GiftSprite).
 
-import { useEffect, useMemo } from 'react'
+import { Suspense, useEffect, useMemo } from 'react'
+import { useGLTF } from '@react-three/drei'
 import { Box3, Color, Group, Vector3, InstancedMesh, Mesh, MeshStandardMaterial, Object3D, SphereGeometry, CylinderGeometry, ExtrudeGeometry, Shape } from 'three'
 import { giftById } from '@/lib/gifts'
 import { buildFir, disposeAll } from './sanctuary/WinterPlaza'
@@ -11,6 +12,7 @@ import { GiftSprite } from './ShrineCabinet'
 import { CHRISTMAS_MODELS } from './christmasGifts'
 import { EVERYDAY_MODELS } from './everydayGifts'
 import { SPECIAL_MODELS } from './specialGifts'
+import { sheetModels, sheetOf, type GiftSheet } from './giftSheet'
 
 type V3 = [number, number, number]
 
@@ -66,18 +68,28 @@ const MODELS: Record<string, () => Group> = { tree: buildTree, ...CHRISTMAS_MODE
  * A model on a gift's spot: its foot where the sprite's picture would stand, as tall as the picture unless that would
  * make it wider than `fit` of its size or deeper than `deep` (so it never pokes through a wall or off a shelf).
  */
-function Model({ build, at, size, fit, deep }: { build: () => Group; at: V3; size: number; fit: number; deep: number }) {
+function Model({ build, at, size, fit, deep, shared = false }: { build: () => Group; at: V3; size: number; fit: number; deep: number; shared?: boolean }) {
   const g = useMemo(build, [build])
-  useEffect(() => () => disposeAll(g), [g])
+  useEffect(() => () => { if (!shared) disposeAll(g) }, [g, shared]) // sheet gifts share one geometry and texture set: keep them
   const box = useMemo(() => new Box3().setFromObject(g).getSize(new Vector3()), [g]) // models are 1 tall (or less), centred
   const k = Math.min(size * 0.95, (size * fit) / box.x, deep / box.z)
   return <primitive object={g} position={[at[0], at[1] - size / 2, at[2]]} scale={k} />
 }
 
-/** A gift in the shrine: its 3D model where there is one, its picture otherwise. */
+/** A gift cut from a sculpted sheet model (loaded the first time a shrine shows one of its gifts). */
+function SheetGift({ sheet, id, ...spot }: { sheet: GiftSheet; id: string; at: V3; size: number; fit: number; deep: number }) {
+  const { scene } = useGLTF(sheet.url)
+  const build = sheetModels(sheet, scene as unknown as Group)[id]
+  return <Model build={build} shared {...spot} />
+}
+
+/** A gift in the shrine: its sculpted model, else its built model, else its picture (also shown while a sheet loads). */
 export function GiftItem({ id, at, size = 0.22, fit = 1, deep = 0.4 }: { id: string; at: V3; size?: number; fit?: number; deep?: number }) {
+  const gift = giftById(id)
+  const picture = <GiftSprite emoji={gift?.emoji ?? '🎁'} img={gift?.img} at={at} size={size} fit={fit} />
+  const sheet = sheetOf(id)
+  if (sheet) return <Suspense fallback={picture}><SheetGift sheet={sheet} id={id} at={at} size={size} fit={fit} deep={deep} /></Suspense>
   const build = MODELS[id]
   if (build) return <Model build={build} at={at} size={size} fit={fit} deep={deep} />
-  const gift = giftById(id)
-  return <GiftSprite emoji={gift?.emoji ?? '🎁'} img={gift?.img} at={at} size={size} fit={fit} />
+  return picture
 }

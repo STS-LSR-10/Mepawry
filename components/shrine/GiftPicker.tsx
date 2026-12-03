@@ -420,7 +420,8 @@ function BackdropGrid({ current, picked, onPick }: { current: string; picked?: s
 /** A gift's picture, or its emoji; sized by the surrounding font size like an emoji would be. */
 export function GiftIcon({ gift }: { gift: Gift | undefined }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return gift?.img ? <img src={gift.img} alt="" className="h-[1.1em] w-[1.1em] object-contain" /> : <>{gift?.emoji ?? '🎁'}</>
+  // pictures rendered from a gift's 3D model fill more of the tile than an emoji would
+  return gift?.img ? <img src={gift.img} alt="" className={gift.img.startsWith('/gifts/3d/') ? 'h-[1.6em] w-[1.6em] object-contain drop-shadow-sm' : 'h-[1.1em] w-[1.1em] object-contain'} /> : <>{gift?.emoji ?? '🎁'}</>
 }
 
 /** The gifts left recently, shown under the shrine. */
