@@ -10,7 +10,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, OrbitControls, Sky, Stars } from '@react-three/drei'
 import {
   AdditiveBlending, BufferAttribute, CanvasTexture, Color, SRGBColorSpace, CylinderGeometry, DoubleSide, IcosahedronGeometry, InstancedMesh, LatheGeometry,
-  MeshPhysicalMaterial, MeshStandardMaterial, Object3D, RepeatWrapping, Vector2, type BufferGeometry, type Texture,
+  MeshPhysicalMaterial, MeshStandardMaterial, Object3D, RepeatWrapping, SphereGeometry, Vector2, BackSide, type BufferGeometry, type Texture,
 } from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { OrbitControls as OrbitImpl } from 'three-stdlib'
@@ -269,7 +269,7 @@ function DomePavilion({ m, sign, at, r, wall, y = 0, doors = [2], floor = true }
 
 // ── Garden: lawn, paths, fountain, gazebos, flower beds, hedges, benches, trees, forest ──
 
-function Ground({ low, winter }: { low: boolean; winter: boolean }) {
+function Ground({ low, winter, hills }: { low: boolean; winter: boolean; hills: false | [string, string] }) {
   const lawn = useMemo(() => { const t = winter ? snowTexture() : lawnTexture('#6F9B4A'); t.repeat.set(70, 70); return t }, [winter])
   const paving = useMemo(() => { const t = pavingTexture(); t.repeat.set(1, 1); return t }, [])
   const path = (inner: number, outer: number, rep: number) => {
@@ -313,12 +313,12 @@ function Ground({ low, winter }: { low: boolean; winter: boolean }) {
         <ringGeometry args={[FOUNTAIN.r + 0.05, FOUNTAIN.r + 1.7, 64]} />
         <meshStandardMaterial map={round} color="#EBD2AE" roughness={0.9} />
       </mesh>
-      {!low && <Hills winter={winter} />}
+      {!low && <Hills winter={hills} />}
     </group>
   )
 }
 
-function Hills({ winter }: { winter: boolean }) {
+function Hills({ winter }: { winter: false | [string, string] }) {
   const geo = useMemo(() => {
     const g = mergeVertices(new IcosahedronGeometry(1, 4))
     const p = g.attributes.position
@@ -341,7 +341,7 @@ function Hills({ winter }: { winter: boolean }) {
     <>
       {hills.map((h, i) => (
         <mesh key={i} geometry={geo} position={h.p} scale={h.s}>
-          <meshStandardMaterial color={winter ? (i % 2 ? '#DCE4EE' : '#E8EEF5') : i % 2 ? '#5E8247' : '#6D8F52'} roughness={1} />
+          <meshStandardMaterial color={winter ? winter[i % 2] : i % 2 ? '#5E8247' : '#6D8F52'} roughness={1} />
         </mesh>
       ))}
     </>
@@ -838,6 +838,43 @@ const TIMES: Record<TimeOfDay, {
   },
 }
 
+/**
+ * The snowy plaza (December) under its own sky. Snow throws the light back up, so the garden's settings left it milky
+ * by day and greyish-bright at night: here the day is a crisp clear blue with blue shade, the evening warm, and the
+ * night a deep navy (drawn as a dome, the sky shader only goes grey) with cool, dim moonlight on the snow.
+ */
+const WINTER: Record<TimeOfDay, Partial<(typeof TIMES)[TimeOfDay]>> = {
+  day: { sky: [1.6, 1.5, 0.003], fog: ['#C6DAEE', 230, 680], hemi: ['#B4CFF0', '#6F7F98', 0.42], intensity: 2.7, color: '#FFF4E4', envSun: 4, env: 0.65 },
+  evening: { sky: [5, 2.8, 0.005], fog: ['#E2C2B0', 150, 500], hemi: ['#A9BCE2', '#5E5A70', 0.38], env: 0.7 },
+  night: {
+    fog: ['#0A1124', 100, 420], hemi: ['#2A3C6E', '#0A0F1E', 0.2], intensity: 0.55, color: '#A8BDF0', env: 0.16,
+    inside: { hemi: 0.5, env: 0.1, sky: '#8DA4D6', ground: '#262B38' }, // the lamp fill outdoors: cool, so the snow stays moonlit
+  },
+}
+
+/** The winter sky as a painted dome, horizon → low → overhead (the sky shader only goes milky over snow, grey at night). */
+const WINTER_SKY: Record<TimeOfDay, [string, string, string]> = {
+  day: ['#D7E7F5', '#8DB9E4', '#3E78BE'],
+  evening: ['#F6C79C', '#D99A93', '#4D5E96'],
+  night: ['#1C2A55', '#0A1230', '#02040C'],
+}
+/** Distant snowy hills, a shade of the sky so they read against it: blue-white by day, rosy at evening, moonlit at night. */
+const WINTER_HILLS: Record<TimeOfDay, [string, string]> = { day: ['#C3D2E4', '#B2C4DA'], evening: ['#D8C3CC', '#C6B2C2'], night: ['#5E6C8E', '#52607F'] }
+
+function SkyDome({ colors }: { colors: [string, string, string] }) {
+  const geo = useMemo(() => {
+    const g = new SphereGeometry(400, 32, 24), p = g.attributes.position, c = new Float32Array(p.count * 3)
+    const [low, mid, top] = colors.map(x => new Color(x))
+    for (let i = 0; i < p.count; i++) {
+      const h = Math.max(0, p.getY(i) / 400), col = h < 0.15 ? low.clone().lerp(mid, h / 0.15) : mid.clone().lerp(top, Math.min(1, (h - 0.15) / 0.6))
+      c.set([col.r, col.g, col.b], i * 3)
+    }
+    g.setAttribute('color', new BufferAttribute(c, 3))
+    return g
+  }, [colors])
+  return <mesh geometry={geo} raycast={() => null} renderOrder={-1}><meshBasicMaterial vertexColors side={BackSide} fog={false} depthWrite={false} toneMapped={false} /></mesh>
+}
+
 /** Indoor views: the rooms take their light from the sun through the glass and their own lamps, not the open sky. */
 const INTERIOR_VIEWS: View[] = ['lobby', 'gallery', 'shelf', 'vip']
 
@@ -863,17 +900,17 @@ export function SanctuaryWorld({ time, interior: inRoom, cutaway = false, low, d
   onFloor?: (p: { x: number; z: number }) => void
   children?: React.ReactNode
 }) {
-  const t = TIMES[time]
+  const winter = usePlazaSeason() === 'winter'
+  const t = winter ? { ...TIMES[time], ...WINTER[time] } : TIMES[time]
   const interior = inRoom && !cutaway
   // the walkable hall (roof off), and everywhere outdoors at night: the warm lamp fill, so night stays bright and readable
   const lampFill = ((inRoom && cutaway) || (time === 'night' && !inRoom)) && t.lamp > 0
   const m = useMaterials(low)
-  const winter = usePlazaSeason() === 'winter'
   const sign = useMemo(() => signTexture('🐾 Mepawry Sanctuary 🐾', { w: 900, h: 160, bg: '#F6EFE2', fg: '#3E2A1A', font: 'italic 700 70px Georgia, serif' }), [])
   return (
     <>
       {/* The sun (or moon), the sky, the haze and every reflection in the glass all follow the time of day */}
-      <Sky sunPosition={t.skySun ?? t.sun} turbidity={t.sky[0]} rayleigh={t.sky[1]} mieCoefficient={t.sky[2]} mieDirectionalG={0.88} />
+      {winter ? <SkyDome colors={WINTER_SKY[time]} /> : <Sky sunPosition={t.skySun ?? t.sun} turbidity={t.sky[0]} rayleigh={t.sky[1]} mieCoefficient={t.sky[2]} mieDirectionalG={0.88} />}
       {time === 'night' && <Stars radius={260} depth={60} count={low ? 1200 : 2500} factor={5} fade speed={0.3} />}
       <fog attach="fog" args={t.fog} />
       {/* indoors after dark the rooms are filled by their own lamps, roof or no roof */}
@@ -889,13 +926,13 @@ export function SanctuaryWorld({ time, interior: inRoom, cutaway = false, low, d
       <Environment key={time} resolution={256} frames={1}>
         <Sky sunPosition={t.skySun ?? t.sun} turbidity={t.sky[0]} rayleigh={t.sky[1]} mieCoefficient={t.sky[2]} mieDirectionalG={0.88} />
         <Lightformer intensity={t.envSun} color={t.color} position={t.sun} scale={[18, 12, 1]} />
-        <Lightformer intensity={time === 'night' ? 0.1 : 0.8} color={winter ? '#DCE6F0' : '#5E8A36'} position={[0, -4, 0]} rotation-x={-Math.PI / 2} scale={[200, 200, 1]} />
+        <Lightformer intensity={time === 'night' ? (winter ? 0.04 : 0.1) : winter ? 0.45 : 0.8} color={winter ? '#9FB0C8' : '#5E8A36'} position={[0, -4, 0]} rotation-x={-Math.PI / 2} scale={[200, 200, 1]} />
       </Environment>
 
       <LampContext.Provider value={t.lamp}>
       <RoofContext.Provider value={!cutaway}>
       <group onClick={onFloor && (e => { if (e.delta < 6) { e.stopPropagation(); onFloor({ x: e.point.x, z: e.point.z }) } })}>
-        <Ground low={low} winter={winter} />
+        <Ground low={low} winter={winter} hills={winter && WINTER_HILLS[time]} />
         <FlattenTori>
           {RINGS.map(g => <Gallery key={g.r} {...g} m={m} demo={demo} />)}
         </FlattenTori>
