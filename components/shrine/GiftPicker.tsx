@@ -104,8 +104,8 @@ export function GiftPicker({ open, onClose, pet, shelf, onLeft, onTakenOff, onDe
   const yearRound = items.filter(i => !i.season)
   const waiting = nextAt !== null && Date.parse(nextAt) > Date.now()
   const onHere = !!picked?.price && here.includes(picked.id)
-  // no room for a new kind: bought gifts can't be given or paid for here; a free one still tries, since it may take
-  // the place of your own earlier free gift (the server decides)
+  // no room for a new kind: bought gifts can't be given or paid for here; a free one still tries and the server
+  // answers with the no-room warning
   const noRoom = !!picked && shelfLayout(shelf, pet.vip_position != null).fullFor(picked.id)
 
   const applyDecor = async () => {

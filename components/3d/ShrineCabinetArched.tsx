@@ -97,7 +97,7 @@ function useGeo<G extends BufferGeometry>(make: () => G, deps: unknown[]) {
   return g
 }
 
-export default function ShrineCabinetArched({ pet, candlesToday, flowers, vase = [], gifts }: { pet: Pet; candlesToday: number; flowers: number; vase?: (string | null)[]; gifts: string[] }) {
+export default function ShrineCabinetArched({ pet, candlesToday, flowers, vase = [], gifts, counts = {} }: { pet: Pet; candlesToday: number; flowers: number; vase?: (string | null)[]; gifts: string[]; counts?: Record<string, number> }) {
   const low = useQuality() === 'low'
   const recovery = useContextLossRecovery()
   const vip = pet.vip_position != null
@@ -127,7 +127,7 @@ export default function ShrineCabinetArched({ pet, candlesToday, flowers, vase =
         </Environment>
       )}
       <FitCamera d={d} vip={vip} />
-      <Cabinet d={d} pet={pet} candlesToday={candlesToday} flowers={flowers} vase={vase} gifts={gifts} low={low} />
+      <Cabinet d={d} pet={pet} candlesToday={candlesToday} flowers={flowers} vase={vase} gifts={gifts} counts={counts} low={low} />
       <Bokeh count={low ? 10 : 22} />
       <Sparkles count={low ? 25 : 60} scale={[5, 3.4, 2.5]} size={1.6} speed={0.18} color="#FFE0B0" opacity={0.55} />
       <OrbitControls
@@ -155,7 +155,7 @@ function FitCamera({ d, vip }: { d: Dims; vip: boolean }) {
   return null
 }
 
-function Cabinet({ d, pet, candlesToday, flowers, vase, gifts, low }: { d: Dims; pet: Pet; candlesToday: number; flowers: number; vase: (string | null)[]; gifts: string[]; low: boolean }) {
+function Cabinet({ d, pet, candlesToday, flowers, vase, gifts, counts, low }: { d: Dims; pet: Pet; candlesToday: number; flowers: number; vase: (string | null)[]; gifts: string[]; counts: Record<string, number>; low: boolean }) {
   const { W, H, DP, OUT, OPEN, SPRING, FLOOR, BACK, SHELF_Y, SHELF_X } = d
   const m = useMaterials(low)
   const photo = useTex(() => petTexture(pet, false), [pet.id, pet.primary_photo_url])
@@ -310,11 +310,11 @@ function Cabinet({ d, pet, candlesToday, flowers, vase, gifts, low }: { d: Dims;
           <mesh position={[0, 0, 0.212]} material={look.trim}><boxGeometry args={[d.SHELF_W, 0.012, 0.006]} /></mesh>
         </group>
       )))}
-      {/* one of each kind, where its size puts it, with a tag for how many were left */}
+      {/* one of each kind, where its size puts it, with a tag for how many it has ever had (not just those showing) */}
       {placed.map(({ id, n, size, fit, deep, at, tag }) => (
         <group key={id}>
           <GiftItem id={id} at={at} size={size} fit={fit} deep={deep} />
-          {n > 1 && <CountTag n={n} at={tag} scale={G.tag} />}
+          {Math.max(n, counts[id] ?? 0) > 1 && <CountTag n={Math.max(n, counts[id] ?? 0)} at={tag} scale={G.tag} />}
         </group>
       ))}
       <FlowerVase at={[-d.ITEM_X, FLOOR + 0.024, d.FRONT]} kinds={vase} />

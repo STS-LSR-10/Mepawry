@@ -3,7 +3,7 @@
 // gift you already bought (signed in) — or take a bought one off again (DELETE).
 
 import { NextRequest, NextResponse } from 'next/server'
-import { countGifts, getGifts, giveOwnedGift, leaveGift, myGiftsHere, NO_ROOM, ownedGifts, takeOffGift } from '@/lib/data'
+import { countGifts, getGifts, giftCounts, giveOwnedGift, leaveGift, myGiftsHere, NO_ROOM, ownedGifts, takeOffGift } from '@/lib/data'
 import { getUser, postingAs } from '@/lib/auth'
 import { giftById } from '@/lib/gifts'
 
@@ -17,8 +17,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ owned, here })
   }
   const petId = req.nextUrl.searchParams.get('petId') ?? ''
-  const [gifts, total] = await Promise.all([getGifts(petId), countGifts(petId)])
-  return NextResponse.json({ gifts, total })
+  const [gifts, total, counts] = await Promise.all([getGifts(petId), countGifts(petId), giftCounts(petId)])
+  return NextResponse.json({ gifts, total, counts })
 }
 
 export async function POST(req: NextRequest) {

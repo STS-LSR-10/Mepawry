@@ -82,6 +82,7 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
   useEffect(() => { if (tryDecor) cabinetRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, [tryDecor])
   const [gifts, setGifts] = useState<LeftGift[]>([])
   const [giftTotal, setGiftTotal] = useState(0)
+  const [giftCounts, setGiftCounts] = useState<Record<string, number>>({})
   const [messages, setMessages] = useState<GuestbookEntry[]>([])
   const [newMsg, setNewMsg] = useState('')
   const [visitorName, setVisitorName] = useState('')
@@ -97,8 +98,8 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
     return () => clearTimeout(id)
   }, [])
 
-  // the gifts showing now (again after one is left or taken off: a new free gift replaces the giver's earlier one)
-  const loadGifts = () => fetch(`/api/gifts?petId=${encodeURIComponent(pet.id)}`).then(r => r.json()).then(d => { setGifts(d.gifts ?? []); setGiftTotal(d.total ?? d.gifts?.length ?? 0) }).catch(() => {})
+  // the gifts showing now, and how many of each were ever left (again after one is left or taken off)
+  const loadGifts = () => fetch(`/api/gifts?petId=${encodeURIComponent(pet.id)}`).then(r => r.json()).then(d => { setGifts(d.gifts ?? []); setGiftTotal(d.total ?? d.gifts?.length ?? 0); setGiftCounts(d.counts ?? {}) }).catch(() => {})
 
   // Guestbook is saved on the server; load it once the shrine opens
   useEffect(() => {
@@ -196,7 +197,7 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
       {/* a VIP pet's cabinet is the big one, like its niche in the VIP pavilion: give it more room */}
       {/* full window width: the 3D view has no visible edge, so the open doors aren't cut off when you zoom in */}
       <div className={`relative -mx-4 w-[calc(100%+2rem)] sm:mx-0 sm:w-screen [mask-image:linear-gradient(to_bottom,transparent,black_7%,black_93%,transparent)] ${pet.vip_position != null ? 'h-[min(460px,calc(100dvh-20rem))] min-h-[300px] sm:h-[680px]' : 'h-[min(360px,calc(100dvh-20rem))] min-h-[280px] sm:h-[540px]'}`}  ref={cabinetRef} data-cabinet aria-label={t("{name}'s shrine, {n} candles lit", { name: pet.name, n: candles })}>
-        <ShrineCabinet pet={shown} candlesToday={candlesToday} flowers={flowers} vase={vase} gifts={gifts.map(g => g.item)} />
+        <ShrineCabinet pet={shown} candlesToday={candlesToday} flowers={flowers} vase={vase} gifts={gifts.map(g => g.item)} counts={giftCounts} />
         <div className="absolute left-4 top-8 sm:left-[calc(50%-22rem)]"><CornerAlbum pet={pet} onOpen={() => setAlbumOpen(true)} /></div>
       </div>
       <PortraitPager total={portraits.length} index={Math.min(portraitIdx, portraits.length - 1)} onChange={setPortraitIdx} />

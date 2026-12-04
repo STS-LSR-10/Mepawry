@@ -390,24 +390,30 @@ export async function getGifts(petId: string): Promise<LeftGift[]> {
   return rows.filter(g => giftById(g.item)?.price || g.created_at >= freeSince).slice(0, 60)
 }
 
-const FREE_ITEMS = GIFTS.filter(g => !g.price).map(g => g.id)
 export const NO_ROOM = 'There’s no room left by their shrine. Nothing more can be added for now.'
 
 /**
- * Is there room at this shrine for one more `itemId`? Counts the gifts showing now (as getGifts does), leaving out
- * `swapOut` — the visitor's own free gift that this one would replace.
+ * How many of each gift were ever left at this shrine, including free ones no longer showing: the tag under a gift
+ * says how many it has had, so a gift that comes back carries on counting.
+ * shortcut: reads every row's item; move to a grouped count in the database if a shrine gets many thousands of gifts.
  */
-async function roomFor(petId: string, itemId: string, swapOut?: string): Promise<boolean> {
+export async function giftCounts(petId: string): Promise<Record<string, number>> {
+  if (!isUuid(petId)) return {}
+  const rows: { item: string }[] = must(await db().from('gifts').select('item').eq('pet_id', petId).limit(20000)) ?? []
+  return rows.reduce<Record<string, number>>((m, r) => ({ ...m, [r.item]: (m[r.item] ?? 0) + 1 }), {})
+}
+
+/** Is there room at this shrine for one more `itemId`? Counts the gifts showing now (as getGifts does). */
+async function roomFor(petId: string, itemId: string): Promise<boolean> {
   const { data: pet } = await db().from('pets').select('vip_position').eq('id', petId).maybeSingle()
   if (!pet) return true // no such pet: the insert reports it
   const showing = await getGifts(petId)
-  const ids = new Set(swapOut ? (must(await db().from('gifts').select('id').eq('pet_id', petId).eq('visitor_id', swapOut).in('item', FREE_ITEMS)) ?? []).map((r: { id: string }) => r.id) : [])
-  return !shelfLayout(showing.filter(g => !ids.has(g.id)).map(g => g.item), pet.vip_position != null).fullFor(itemId)
+  return !shelfLayout(showing.map(g => g.item), pet.vip_position != null).fullFor(itemId)
 }
 
 /**
- * Leaves a free gift. One per visitor per pet every few days, enforced in the database. It takes the place of the
- * visitor's earlier free gift at this shrine (each visitor has one free gift showing at a time), and only if there's room.
+ * Leaves a free gift. One per visitor per pet every few days, enforced in the database, and only if there's room.
+ * Leaving the same gift again adds to its count.
  * shortcut: the visitor is the random id saved in their browser, so clearing site data resets the wait; tie it to accounts if abuse shows up.
  */
 export async function leaveGift(petId: string, itemId: string, visitorId: unknown, visitorName: unknown):
@@ -415,15 +421,13 @@ export async function leaveGift(petId: string, itemId: string, visitorId: unknow
   const item = giftById(itemId)
   const vid = String(visitorId ?? '')
   if (!item || item.price || !isUuid(petId) || !/^[\w-]{8,64}$/.test(vid)) return null // special gifts need payment
-  if (!(await roomFor(petId, item.id, vid))) return { full: true }
+  if (!(await roomFor(petId, item.id))) return { full: true }
   const { data, error } = await db().rpc('leave_gift', {
     p_pet: petId, p_item: item.id, p_visitor: vid, p_name: cleanName(visitorName), p_cooldown: `${FREE_GIFT_COOLDOWN_DAYS} days`,
   })
   if (error?.code === '23503') return null // no such pet
   if (error) throw new Error(error.message)
   if (!data.ok) return { nextAt: data.next_at }
-  // the new one replaces this visitor's earlier free gift here
-  must(await db().from('gifts').delete().eq('pet_id', petId).eq('visitor_id', vid).in('item', FREE_ITEMS).neq('id', data.gift.id))
   return { gift: data.gift }
 }
 
