@@ -787,15 +787,16 @@ function CameraRig({ view }: { view: View }) {
  * a touch more saturation and contrast for the warm golden-hour look, ACES filmic tone mapping, a gentle vignette,
  * then SMAA to smooth the thin glazing bars. (The Canvas runs `flat`, so tone mapping happens only here.)
  */
-function Grade({ interior, night, day }: { interior: boolean; night: boolean; day: boolean }) {
+function Grade({ interior, night, day, lite = false }: { interior: boolean; night: boolean; day: boolean; lite?: boolean }) {
   // Indoors: tighter, deeper contact shadows, a little darker and more contrast, a firmer vignette — a lit room, not
   // a floodlit stage. Outdoors keeps the open golden-hour look.
   return (
     <EffectComposer multisampling={0}>
       {/* indoors a small radius, so AO darkens corners and joins, not the whole inside of every cubby; gentler at night,
           when the lamps light those insides */}
-      <N8AO aoRadius={interior ? 0.45 : 2.2} intensity={interior ? (night ? 1.6 : 3.2) : 3} distanceFalloff={1} halfRes quality="medium" />
-      <Bloom mipmapBlur luminanceThreshold={0.92} luminanceSmoothing={0.2} intensity={0.45} radius={0.7} />
+      {/* phones (lite) keep only the colour grade, one cheap pass: without it the scene looks flat and milky */}
+      {!lite ? <N8AO aoRadius={interior ? 0.45 : 2.2} intensity={interior ? (night ? 1.6 : 3.2) : 3} distanceFalloff={1} halfRes quality="medium" /> : <></>}
+      {!lite ? <Bloom mipmapBlur luminanceThreshold={0.92} luminanceSmoothing={0.2} intensity={0.45} radius={0.7} /> : <></>}
       {/* tone map first: saturation and contrast on raw HDR (the lamp-washed oak goes past 1) turn those colours
           negative, which showed as jagged black patches in the cubbies */}
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
@@ -804,7 +805,7 @@ function Grade({ interior, night, day }: { interior: boolean; night: boolean; da
           shadows crush to black */}
       <BrightnessContrast brightness={interior ? (night ? 0.03 : day ? 0 : -0.05) : 0.01} contrast={interior ? (night ? 0.04 : 0.14) : 0.1} />
       <Vignette offset={0.3} darkness={interior ? 0.6 : 0.42} />
-      <SMAA />
+      {!lite ? <SMAA /> : <></>}
     </EffectComposer>
   )
 }
@@ -958,7 +959,7 @@ export function SanctuaryWorld({ time, interior: inRoom, cutaway = false, low, d
       </LampContext.Provider>
       {/* the walkable hall at night is a lamp-lit room even with the roof off: grade it like one, or the wide outdoor AO
           blacks out the shelving along the walkway */}
-      {!low && <Grade interior={interior || (lampFill && time === 'night')} night={time === 'night'} day={time === 'day'} />}
+      <Grade interior={interior || (lampFill && time === 'night')} night={time === 'night'} day={time === 'day'} lite={low} />
     </>
   )
 }
@@ -979,7 +980,7 @@ export default function SanctuaryPreview({ view, time = 'evening', onReady }: { 
   return (
     <Canvas
       shadows={!low ? 'soft' : false}
-      flat={!low}
+      flat
       dpr={[1, low ? 1.5 : 2]}
       camera={{ position: VIEWS.aerial.pos, fov: 42, near: 0.3, far: 900 }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
