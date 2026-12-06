@@ -828,5 +828,7 @@ const t: string[] = [
   "Ramură de cireș înflorit",
   "Lampion al dorințelor",
   "Trofeul celui mai bun prieten",
+  "Contactează-ne",
+  "Ai întrebări, ai nevoie de ajutor cu un memorial sau e ceva ce ar trebui să vedem? Scrie-ne și îți vom răspunde.",
 ]
 export default t

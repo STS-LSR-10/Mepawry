@@ -828,5 +828,7 @@ const t: string[] = [
   "Tak met kersenbloesem",
   "Wenslantaarn",
   "Beste-vriend-trofee",
+  "Contact",
+  "Vragen, hulp bij een gedenkplek of iets waar we naar moeten kijken? Schrijf ons en we nemen contact met je op.",
 ]
 export default t

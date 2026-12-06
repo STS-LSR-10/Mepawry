@@ -21,7 +21,7 @@ export default function TermsPage() {
       </ul>
 
       <h2>Be kind</h2>
-      <p>Mepawry is a place of remembrance. Don’t post anything hateful, violent, sexual, misleading or unlawful, and don’t harass anyone. We may remove content or accounts that break these rules, and you can tell us about anything wrong through the <Link href="/report">Report page</Link>.</p>
+      <p>Mepawry is a place of remembrance. Don’t post anything hateful, violent, sexual, misleading or unlawful, and don’t harass anyone. We may remove content or accounts that break these rules, and you can tell us about anything wrong by writing to <a href="mailto:support@mepawry.com">support@mepawry.com</a>.</p>
 
       <h2>Your account</h2>
       <p>You sign in with Google and are responsible for what’s done with your account. You can delete your memorials anytime from <Link href="/me">My memorials</Link>, or ask us to delete your account.</p>

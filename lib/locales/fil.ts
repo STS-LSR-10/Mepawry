@@ -828,5 +828,7 @@ const t: string[] = [
   "Sanga ng cherry blossom",
   "Parol ng hiling",
   "Tropeo ng matalik na kaibigan",
+  "Makipag-ugnayan",
+  "May tanong, kailangan ng tulong sa isang memorial, o may dapat kaming malaman? Sumulat sa amin at babalikan ka namin.",
 ]
 export default t

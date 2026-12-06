@@ -828,5 +828,7 @@ const t: string[] = [
   "Cành hoa anh đào",
   "Đèn lồng ước nguyện",
   "Cúp bạn thân nhất",
+  "Liên hệ",
+  "Có câu hỏi, cần giúp về đài tưởng niệm, hay có điều gì chúng tôi nên biết? Hãy viết cho chúng tôi, chúng tôi sẽ phản hồi.",
 ]
 export default t

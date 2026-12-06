@@ -95,6 +95,13 @@ export default async function AboutPage() {
             English · ภาษาไทย · 日本語 · 繁體中文 · Español · Français · Deutsch · Português · Italiano · 한국어 · <T text="and more" />
           </p>
         </section>
+
+        {/* Contact */}
+        <section className="bg-white p-8 rounded-3xl border border-[#E8DFD6] shadow-sm space-y-3 text-center">
+          <h2 className="font-serif text-2xl font-bold text-[#2A1E17]"><T text="Contact us" /></h2>
+          <p className="text-[#5C5046] leading-relaxed"><T text="Questions, help with a memorial, or something that needs our attention? Write to us and we’ll get back to you." /></p>
+          <a href="mailto:support@mepawry.com" className="inline-block rounded-full bg-[#6B4430] px-5 py-2.5 font-semibold text-[#FFF8EC] hover:bg-[#5A3826]">✉️ support@mepawry.com</a>
+        </section>
       </main>
       <SiteFooter />
     </div>

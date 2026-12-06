@@ -828,5 +828,7 @@ const t: string[] = [
   "Tawi la maua ya cheri",
   "Taa ya matamanio",
   "Kombe la rafiki bora",
+  "Wasiliana nasi",
+  "Una swali, unahitaji msaada na kumbukumbu, au kuna jambo tunalopaswa kujua? Tuandikie nasi tutakujibu.",
 ]
 export default t

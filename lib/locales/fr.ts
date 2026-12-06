@@ -828,5 +828,7 @@ const t: string[] = [
   "Branche de cerisier en fleurs",
   "Lanterne à vœux",
   "Trophée du meilleur ami",
+  "Nous contacter",
+  "Une question, besoin d’aide pour un mémorial, ou quelque chose qui mérite notre attention ? Écrivez-nous, nous vous répondrons.",
 ]
 export default t

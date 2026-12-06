@@ -828,5 +828,7 @@ const t: string[] = [
   "Kirschblütenzweig",
   "Wunschlaterne",
   "Beste-Freunde-Pokal",
+  "Kontakt",
+  "Fragen, Hilfe bei einer Gedenkstätte oder etwas, das wir uns ansehen sollten? Schreib uns, wir melden uns.",
 ]
 export default t

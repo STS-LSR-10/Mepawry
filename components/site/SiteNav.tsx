@@ -98,6 +98,7 @@ export function SiteFooter() {
         <span className="flex w-full justify-center gap-4 text-xs">
           <Link href="/privacy" className="hover:text-[#2A1E17]">{t('Privacy')}</Link>
           <Link href="/terms" className="hover:text-[#2A1E17]">{t('Terms')}</Link>
+          <a href="mailto:support@mepawry.com" className="hover:text-[#2A1E17]">{t('Contact us')}</a>
         </span>
       </div>
     </footer>

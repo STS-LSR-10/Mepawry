@@ -828,5 +828,7 @@ const t: string[] = [
   "Větvička třešňového květu",
   "Lampion přání",
   "Trofej nejlepšího přítele",
+  "Kontaktujte nás",
+  "Máte otázku, potřebujete pomoc s památníkem, nebo je něco, čemu bychom měli věnovat pozornost? Napište nám a ozveme se.",
 ]
 export default t

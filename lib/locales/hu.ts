@@ -828,5 +828,7 @@ const t: string[] = [
   "Cseresznyevirágos ág",
   "Kívánságlámpás",
   "Legjobb barát trófea",
+  "Kapcsolat",
+  "Kérdésed van, segítség kell egy emlékhelyhez, vagy valamire figyelnünk kellene? Írj nekünk, és válaszolunk.",
 ]
 export default t

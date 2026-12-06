@@ -830,4 +830,6 @@ export const KEYS = [
   "A cherry blossom branch",
   "A wish lantern",
   "Best friend trophy",
+  "Contact us",
+  "Questions, help with a memorial, or something that needs our attention? Write to us and we’ll get back to you.",
 ] as const

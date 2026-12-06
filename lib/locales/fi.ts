@@ -828,5 +828,7 @@ const t: string[] = [
   "Kirsikankukkaoksa",
   "Toivelyhty",
   "Parhaan ystävän pokaali",
+  "Ota yhteyttä",
+  "Kysyttävää, apua muistopaikan kanssa tai jotain, mihin meidän pitäisi puuttua? Kirjoita meille, niin vastaamme.",
 ]
 export default t

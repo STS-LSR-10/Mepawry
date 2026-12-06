@@ -828,5 +828,7 @@ const t: string[] = [
   "Kiraz çiçeği dalı",
   "Dilek feneri",
   "En iyi dost kupası",
+  "Bize ulaşın",
+  "Sorunuz mu var, bir anıtla ilgili yardım mı gerekiyor ya da ilgilenmemiz gereken bir şey mi var? Bize yazın, size dönelim.",
 ]
 export default t

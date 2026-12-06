@@ -828,5 +828,7 @@ const t: string[] = [
   "Körsbärsblomgren",
   "Önskelykta",
   "Bästa vän-pokal",
+  "Kontakta oss",
+  "Frågor, hjälp med en minnesplats eller något vi borde titta på? Skriv till oss så hör vi av oss.",
 ]
 export default t

@@ -828,5 +828,7 @@ const t: string[] = [
   "Gałązka kwitnącej wiśni",
   "Lampion życzeń",
   "Puchar najlepszego przyjaciela",
+  "Kontakt",
+  "Masz pytanie, potrzebujesz pomocy z miejscem pamięci albo coś wymaga naszej uwagi? Napisz do nas, odpowiemy.",
 ]
 export default t

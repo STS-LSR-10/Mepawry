@@ -828,5 +828,7 @@ const t: string[] = [
   "Rama de cerezo en flor",
   "Farolillo de deseos",
   "Trofeo al mejor amigo",
+  "Contáctanos",
+  "¿Preguntas, ayuda con un memorial o algo que debamos revisar? Escríbenos y te responderemos.",
 ]
 export default t

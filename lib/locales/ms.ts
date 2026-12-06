@@ -828,5 +828,7 @@ const t: string[] = [
   "Dahan bunga sakura",
   "Tanglung hajat",
   "Trofi sahabat terbaik",
+  "Hubungi kami",
+  "Ada soalan, perlukan bantuan dengan tempat peringatan, atau sesuatu yang perlu kami ketahui? Tulis kepada kami dan kami akan membalas.",
 ]
 export default t

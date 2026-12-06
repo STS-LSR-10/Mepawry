@@ -39,7 +39,7 @@ export default function PrivacyPage() {
       <p>We use a sign-in cookie to keep you signed in, and your browser’s storage for the settings above. We don’t use advertising or tracking cookies.</p>
 
       <h2>Removing your information</h2>
-      <p>You can edit or delete any memorial you made from <Link href="/me">My memorials</Link>. To delete your account and everything linked to it, or for any other privacy question, write to us through the <Link href="/report">Report page</Link> and we’ll take care of it.</p>
+      <p>You can edit or delete any memorial you made from <Link href="/me">My memorials</Link>. To delete your account and everything linked to it, or for any other privacy question, write to us at <a href="mailto:support@mepawry.com">support@mepawry.com</a> and we’ll take care of it.</p>
 
       <h2>Children</h2>
       <p>Mepawry is for everyone who has loved an animal. Children under 13 should use it with a parent or guardian.</p>
