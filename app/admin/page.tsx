@@ -7,7 +7,7 @@ import { notFound } from 'next/navigation'
 import { SiteNav } from '@/components/site/SiteNav'
 import { getUser, isAdmin, isAdminEmail } from '@/lib/auth'
 import { accessEmail } from '@/lib/accessAuth'
-import { aiCosts, PERIODS, purchaseStats, range, visitorStats, WORKERS_FREE_NEURONS, type Period } from '@/lib/adminStats'
+import { aiCosts, PERIODS, petStats, purchaseStats, range, visitorStats, WORKERS_FREE_NEURONS, type Period } from '@/lib/adminStats'
 import { flagEmoji } from '@/lib/utils'
 import { getSeasonMode } from '@/lib/data'
 import { SeasonControl } from './SeasonControl'
@@ -27,7 +27,7 @@ const usd = (n: number) => `$${n > 0 && n < 1 ? n.toFixed(4) : n.toFixed(2)}`
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   if (!isAdminEmail(await accessEmail()) && !isAdmin(await getUser())) notFound()
   const p: Period = PERIODS.includes((await searchParams).p as Period) ? ((await searchParams).p as Period) : 'day'
-  const [visits, sales, ai, season] = await Promise.all([visitorStats(p), purchaseStats(p), aiCosts(), getSeasonMode()])
+  const [visits, sales, ai, season, pets] = await Promise.all([visitorStats(p), purchaseStats(p), aiCosts(), getSeasonMode(), petStats()])
   const { from, to } = range(p)
   const maxDay = Math.max(1, ...visits.days.map(d => d.n))
   const freePct = Math.min(100, (ai.workers.neuronsToday / WORKERS_FREE_NEURONS) * 100)
@@ -56,6 +56,17 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-[#EFE4D4]">
           <h2 className="font-serif text-xl font-bold">🎄 ลานกลาง</h2>
           <SeasonControl initial={season} />
+        </section>
+
+        {/* ── pets in the shrines (all time, not the period) ── */}
+        <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-[#EFE4D4]">
+          <h2 className="font-serif text-xl font-bold">🐾 สัตว์เลี้ยงในศาล <span className="text-base font-normal text-[#8E8278]">(ทั้งหมด)</span></h2>
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <Stat label="ตัว" value={n0(pets.total)} />
+            <Stat label="ประเทศ" value={n0(pets.countries.filter(c => c.country !== 'XX').length)} />
+          </div>
+          <CountryList rows={pets.countries} unit="ตัว" limit={Infinity} />
+          <p className="mt-3 text-xs text-[#8E8278]">นับทุกศาลที่มีอยู่ตอนนี้ (ไม่ขึ้นกับช่วงเวลาด้านบน) · ประเทศตามที่เจ้าของตั้งไว้ในศาล</p>
         </section>
 
         {/* ── visitors ── */}
@@ -142,12 +153,12 @@ function Stat({ label, value }: { label: string; value: string }) {
   )
 }
 
-function CountryList({ rows, unit }: { rows: { country: string; n: number; extra?: string }[]; unit: string }) {
+function CountryList({ rows, unit, limit = 20 }: { rows: { country: string; n: number; extra?: string }[]; unit: string; limit?: number }) {
   if (!rows.length) return <p className="mt-4 text-sm text-[#8E8278]">ยังไม่มีข้อมูลในช่วงนี้</p>
   const max = Math.max(...rows.map(r => r.n))
   return (
     <ul className="mt-4 space-y-1.5">
-      {rows.slice(0, 20).map(r => (
+      {rows.slice(0, limit).map(r => (
         <li key={r.country} className="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3 text-sm">
           <span className="truncate">{r.country === 'XX' ? '🌐' : flagEmoji(r.country)} {countryName(r.country)}</span>
           <span className="h-2 overflow-hidden rounded-full bg-[#F4EBDD]"><span className="block h-full rounded-full bg-[#D9823B]/70" style={{ width: `${(r.n / max) * 100}%` }} /></span>

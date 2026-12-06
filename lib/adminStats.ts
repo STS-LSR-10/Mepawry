@@ -110,3 +110,12 @@ export async function aiCosts(): Promise<AiCosts> {
   c.usd = c.workers.usd + c.gemini.usd
   return c
 }
+
+/** Every pet with a shrine on the site, and how many come from each country (the country set on the pet). */
+export async function petStats(): Promise<{ total: number; countries: { country: string; n: number }[] }> {
+  // shortcut: reads up to 50,000 rows to count in memory; move to a SQL group-by if the site grows past that
+  const rows: { country_code: string | null }[] = must(await db().from('pets').select('country_code').limit(50000)) ?? []
+  const m = new Map<string, number>()
+  for (const r of rows) { const c = r.country_code || 'XX'; m.set(c, (m.get(c) ?? 0) + 1) }
+  return { total: rows.length, countries: [...m].map(([country, n]) => ({ country, n })).sort((a, b) => b.n - a.n) }
+}
