@@ -56,7 +56,12 @@ export const GIFTS: Gift[] = [
     ['ball', '🎾', 'A tennis ball'], ['teddy', '🧸', 'A teddy bear'], ['yarn', '🧶', 'A ball of yarn'],
     ['mouse', '🐭', 'A toy mouse'], ['duck', '🦆', 'A rubber duck'], ['frisbee', '🥏', 'A frisbee'],
     ['feather', '🪶', 'A feather wand'], ['kite', '🪁', 'A kite'], ['box', '📦', 'A cardboard box'],
-    ['sock', '🧦', 'An old sock'], ['stick', '🪵', 'The perfect stick'], ['yoyo', '🪀', 'A yo-yo'],
+    ['stick', '🪵', 'The perfect stick'], ['yoyo', '🪀', 'A yo-yo'],
+    // for every kind of pet, not just cats and dogs (emoji old enough to draw on older phones)
+    ['soccer', '⚽', 'A soccer ball'], ['rope', '🪢', 'A rope toy'], ['puzzle', '🧩', 'A treat puzzle'],
+    ['mirror', '🪞', 'A little mirror'], ['ladder', '🪜', 'A little ladder'], ['castle', '🏰', 'A castle to hide in'],
+    ['leaves', '🍂', 'A pile of leaves'], ['tube', '🧻', 'A paper tube'], ['bath', '🛁', 'A splash bath'],
+    ['basket', '🧺', 'A wicker basket'],
   ]),
   ...g('little', [
     ['stone', '🪨', 'A smooth stone'], ['butterfly', '🦋', 'A butterfly'], ['ribbon', '🎀', 'A ribbon'],
@@ -109,7 +114,7 @@ export interface LeftGift {
 export type GiftPlace = 's' | 'm' | 'l' | 'top' | 'hang'
 const PLACE: Record<string, GiftPlace> = {
   ...Object.fromEntries(['tree', 'snowman', 'reindeer', 'sleigh', 'kadomatsu', 'blossom', 'bouquet', 'roses', 'sunflowers', 'tulips', 'daisies', 'balloons', 'lotus'].map(id => [id, 'l'])),
-  ...Object.fromEntries(['jasmine', 'elephant', 'musicbox', 'snowglobe', 'cranes', 'skylantern', 'trophy', 'cake', 'chicken', 'watermelon', 'pancakes', 'bowl', 'honey', 'teddy', 'box', 'bed', 'kite', 'lantern', 'books', 'frisbee',
+  ...Object.fromEntries(['jasmine', 'elephant', 'musicbox', 'snowglobe', 'cranes', 'skylantern', 'trophy', 'cake', 'chicken', 'watermelon', 'pancakes', 'bowl', 'honey', 'teddy', 'box', 'bed', 'kite', 'castle', 'bath', 'basket', 'ladder', 'lantern', 'books', 'frisbee',
     'present', 'bells', 'scarf', 'cocoa', 'snowflake', 'candycane', 'fireworks', 'sparklers', 'popper', 'confetti', 'angpao',
     'rainbow', 'star', 'moon', 'halo', 'crown', 'sparkles', 'dove', 'heart', 'wings', 'shootingstar', 'windchime'].map(id => [id, 'm'])),
   wreath: 'top', stocking: 'hang',
