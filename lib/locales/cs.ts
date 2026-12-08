@@ -522,7 +522,7 @@ const t: string[] = [
   "Jojo",
   "Fotbalový míč",
   "Hračka z provazu",
-  "Pamlskový hlavolam",
+  "Mazlicí deka",
   "Malé zrcátko",
   "Malý žebříček",
   "Hrad na schovávání",

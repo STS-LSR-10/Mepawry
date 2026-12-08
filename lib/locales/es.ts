@@ -522,7 +522,7 @@ const t: string[] = [
   "Un yoyó",
   "Un balón de fútbol",
   "Un juguete de cuerda",
-  "Un puzle de premios",
+  "Una mantita de apego",
   "Un espejito",
   "Una escalerita",
   "Un castillo para esconderse",

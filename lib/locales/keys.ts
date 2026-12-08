@@ -524,7 +524,7 @@ export const KEYS = [
   "A yo-yo",
   "A soccer ball",
   "A rope toy",
-  "A treat puzzle",
+  "A comfort blanket",
   "A little mirror",
   "A little ladder",
   "A castle to hide in",

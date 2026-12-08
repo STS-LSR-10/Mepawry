@@ -522,7 +522,7 @@ const t: string[] = [
   "Un yo-yo",
   "O minge de fotbal",
   "O jucărie din frânghie",
-  "Un puzzle cu recompense",
+  "O păturică preferată",
   "O oglinjoară",
   "O scăriță",
   "Un castel de ascuns",

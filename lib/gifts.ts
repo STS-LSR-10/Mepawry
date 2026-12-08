@@ -63,7 +63,7 @@ export const GIFTS: Gift[] = [
     ['feather', '🪶', 'A feather wand'], ['kite', '🪁', 'A kite'], ['box', '📦', 'A cardboard box'],
     ['stick', '🪵', 'The perfect stick'], ['yoyo', '🪀', 'A yo-yo'],
     // for every kind of pet, not just cats and dogs (emoji old enough to draw on older phones)
-    ['soccer', '⚽', 'A soccer ball'], ['rope', '🪢', 'A rope toy'], ['puzzle', '🧩', 'A treat puzzle'],
+    ['soccer', '⚽', 'A soccer ball'], ['rope', '🪢', 'A rope toy'], ['blanket', '🧣', 'A comfort blanket', undefined, undefined, '/gifts/comfort-blanket.svg'], // ผ้าเน่า
     ['mirror', '🪞', 'A little mirror'], ['ladder', '🪜', 'A little ladder'], ['castle', '🏰', 'A castle to hide in'],
     ['leaves', '🍂', 'A pile of leaves'], ['tube', '🧻', 'A paper tube'], ['bath', '🛁', 'A splash bath'],
     ['basket', '🧺', 'A wicker basket'],

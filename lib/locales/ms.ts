@@ -522,7 +522,7 @@ const t: string[] = [
   "Yo-yo",
   "Bola sepak",
   "Mainan tali",
-  "Teka-teki snek",
+  "Selimut kesayangan",
   "Cermin kecil",
   "Tangga kecil",
   "Istana untuk bersembunyi",

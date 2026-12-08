@@ -522,7 +522,7 @@ const t: string[] = [
   "En jojo",
   "En fotball",
   "En tauleke",
-  "Et godbitpuslespill",
+  "Et kosepledd",
   "Et lite speil",
   "En liten stige",
   "Et slott å gjemme seg i",

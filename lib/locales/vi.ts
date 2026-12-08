@@ -522,7 +522,7 @@ const t: string[] = [
   "Yo-yo",
   "Một quả bóng đá",
   "Đồ chơi dây thừng",
-  "Đồ chơi giấu bánh thưởng",
+  "Chiếc chăn thân thuộc",
   "Một chiếc gương nhỏ",
   "Một chiếc thang nhỏ",
   "Lâu đài để trốn",

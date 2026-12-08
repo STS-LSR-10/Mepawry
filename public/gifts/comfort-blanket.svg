@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- ผ้าเน่า: one small, well-loved little blanket / towel lying flat (seen from a little above), one corner turned up.
+       Soft blue gingham, a mended patch and a faded spot.
+       Dark outline so it reads on the shrine's cream shelves. -->
+  <defs>
+    <pattern id="gingham" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="skewX(-18) rotate(-8)">
+      <rect width="14" height="14" fill="#FFF3E2"/>
+      <rect width="7" height="14" fill="#7EA6D4" opacity="0.7"/>
+      <rect width="14" height="7" fill="#7EA6D4" opacity="0.55"/>
+    </pattern>
+  </defs>
+  <!-- the cloth, a soft wavy quadrilateral -->
+  <path d="M10 78 C22 74 34 68 50 64 C66 60 80 56 92 52 C98 62 104 66 106 72 L120 94
+           C104 98 88 104 70 108 C54 112 40 112 28 112 C24 102 18 90 10 78 Z"
+        fill="url(#gingham)" stroke="#3F5878" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- the turned-up corner, showing the plain underside -->
+  <path d="M92 52 C100 50 108 46 114 40 C116 52 114 62 106 72 C104 66 98 62 92 52 Z"
+        fill="#A9C6E6" stroke="#3F5878" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M100 52 C104 52 108 50 111 47" fill="none" stroke="#6E92BD" stroke-width="2" stroke-linecap="round"/>
+  <!-- soft wrinkles -->
+  <path d="M40 72 C50 80 52 92 50 104 M74 64 C80 74 86 84 86 98" fill="none" stroke="#5E83B0" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+  <!-- mended patch and a faded, worn spot -->
+  <rect x="58" y="78" width="15" height="12" rx="2" fill="#F2B0A4" stroke="#9E4A42" stroke-width="1.7" stroke-dasharray="2.5 2" transform="rotate(-12 65 84)"/>
+  <ellipse cx="34" cy="90" rx="8" ry="4" fill="#FFFFFF" opacity="0.55" transform="rotate(-15 34 90)"/>
+</svg>

@@ -522,7 +522,7 @@ const t: string[] = [
   "Yoyo",
   "Bir futbol topu",
   "Halat oyuncak",
-  "Ödül bulmacası",
+  "Sevgili battaniyesi",
   "Küçük bir ayna",
   "Küçük bir merdiven",
   "Saklanacak bir kale",

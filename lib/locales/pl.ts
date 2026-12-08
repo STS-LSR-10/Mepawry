@@ -522,7 +522,7 @@ const t: string[] = [
   "Jo-jo",
   "Piłka nożna",
   "Zabawka ze sznura",
-  "Łamigłówka z przysmakami",
+  "Ukochany kocyk",
   "Małe lusterko",
   "Mała drabinka",
   "Zamek do chowania się",

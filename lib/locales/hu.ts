@@ -522,7 +522,7 @@ const t: string[] = [
   "Jojó",
   "Egy focilabda",
   "Kötéljáték",
-  "Jutalomfalat-kirakós",
+  "Kedvenc takaró",
   "Kis tükör",
   "Kis létra",
   "Rejtekvár",

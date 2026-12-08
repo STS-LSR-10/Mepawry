@@ -522,7 +522,7 @@ const t: string[] = [
   "Jojo",
   "Jalkapallo",
   "Köysilelu",
-  "Herkkupulma",
+  "Unirätti",
   "Pieni peili",
   "Pienet tikkaat",
   "Linna piiloutumiseen",

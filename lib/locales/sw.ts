@@ -522,7 +522,7 @@ const t: string[] = [
   "Yoyo",
   "Mpira wa miguu",
   "Kichezeo cha kamba",
-  "Fumbo la vitafunio",
+  "Blanketi pendwa",
   "Kioo kidogo",
   "Ngazi ndogo",
   "Ngome ya kujificha",
