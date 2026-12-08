@@ -51,6 +51,11 @@ export const GIFTS: Gift[] = [
     ['egg', '🥚', 'A boiled egg'], ['sushi', '🍣', 'Some sushi'], ['pancakes', '🥞', 'Pancakes'],
     ['banana', '🍌', 'A banana'], ['watermelon', '🍉', 'Watermelon'], ['honey', '🍯', 'A pot of honey'],
     ['cake', '🎂', 'A birthday cake'], ['sausage', '🌭', 'A sausage'],
+    // for every kind of pet, not just cats and dogs (emoji old enough to draw on older phones)
+    ['corn', '🌽', 'Corn on the cob'], ['greens', '🥬', 'Fresh greens'], ['hay', '🌾', 'A bundle of hay'],
+    ['peanuts', '🥜', 'Some peanuts'], ['worms', '🐛', 'Mealworms'], ['shrimp', '🦐', 'A little shrimp'],
+    ['cucumber', '🥒', 'Cucumber slices'], ['blueberries', '🫐', 'Blueberries'], ['sweetpotato', '🍠', 'A sweet potato'],
+    ['pear', '🍐', 'A juicy pear'],
   ]),
   ...g('toys', [
     ['ball', '🎾', 'A tennis ball'], ['teddy', '🧸', 'A teddy bear'], ['yarn', '🧶', 'A ball of yarn'],
@@ -114,7 +119,7 @@ export interface LeftGift {
 export type GiftPlace = 's' | 'm' | 'l' | 'top' | 'hang'
 const PLACE: Record<string, GiftPlace> = {
   ...Object.fromEntries(['tree', 'snowman', 'reindeer', 'sleigh', 'kadomatsu', 'blossom', 'bouquet', 'roses', 'sunflowers', 'tulips', 'daisies', 'balloons', 'lotus'].map(id => [id, 'l'])),
-  ...Object.fromEntries(['jasmine', 'elephant', 'musicbox', 'snowglobe', 'cranes', 'skylantern', 'trophy', 'cake', 'chicken', 'watermelon', 'pancakes', 'bowl', 'honey', 'teddy', 'box', 'bed', 'kite', 'castle', 'bath', 'basket', 'ladder', 'lantern', 'books', 'frisbee',
+  ...Object.fromEntries(['jasmine', 'elephant', 'musicbox', 'snowglobe', 'cranes', 'skylantern', 'trophy', 'cake', 'chicken', 'watermelon', 'pancakes', 'bowl', 'honey', 'teddy', 'box', 'bed', 'kite', 'castle', 'bath', 'basket', 'ladder', 'hay', 'lantern', 'books', 'frisbee',
     'present', 'bells', 'scarf', 'cocoa', 'snowflake', 'candycane', 'fireworks', 'sparklers', 'popper', 'confetti', 'angpao',
     'rainbow', 'star', 'moon', 'halo', 'crown', 'sparkles', 'dove', 'heart', 'wings', 'shootingstar', 'windchime'].map(id => [id, 'm'])),
   wreath: 'top', stocking: 'hang',
