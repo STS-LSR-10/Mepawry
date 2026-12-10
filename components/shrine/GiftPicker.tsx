@@ -424,22 +424,27 @@ export function GiftIcon({ gift }: { gift: Gift | undefined }) {
   return gift?.img ? <img src={gift.img} alt="" className={gift.img.startsWith('/gifts/3d/') ? 'h-[1.6em] w-[1.6em] object-contain drop-shadow-sm' : 'h-[1.1em] w-[1.1em] object-contain'} /> : <>{gift?.emoji ?? '🎁'}</>
 }
 
-/** The gifts left recently, shown under the shrine. */
-export function GiftShelf({ gifts, petName }: { gifts: LeftGift[]; petName: string }) {
+/** Every kind of gift this pet has been given, shown under the shrine once each with a ×count. */
+export function GiftShelf({ gifts, counts = {}, petName }: { gifts: LeftGift[]; counts?: Record<string, number>; petName: string }) {
   const t = useT()
-  if (!gifts.length) return null
-  const shown = gifts.slice(0, 14)
+  // newest kinds first, then any older kinds only the all-time counts know about
+  const kinds = [...new Set([...gifts.map(g => g.item), ...Object.keys(counts)])]
+    .map(item => ({ item, n: Math.max(counts[item] ?? 0, gifts.filter(g => g.item === item).length) }))
+  if (!kinds.length) return null
+  const total = kinds.reduce((a, k) => a + k.n, 0)
+  const shown = kinds.slice(0, 12)
   return (
-    <div className="mt-3 flex max-w-full items-center gap-2 rounded-full bg-black/30 px-4 py-2 text-[#FFE2C0]" aria-label={t('{n} gifts left for {name}', { n: gifts.length, name: petName })}>
+    <div className="mt-3 flex max-w-full items-center gap-2 rounded-full bg-black/30 px-4 py-2 text-[#FFE2C0]" aria-label={t('{n} gifts left for {name}', { n: total, name: petName })}>
       <span className="text-xs">{t('Gifts')}</span>
-      <div className="flex -space-x-1 overflow-hidden">
-        {shown.map(g => (
-          <span key={g.id} title={t('From {name}', { name: g.visitor_name })} className="grid h-7 w-7 place-items-center rounded-full bg-[#FFF6EA]/15 text-base">
-            <GiftIcon gift={giftById(g.item)} />
+      <div className="flex flex-wrap items-center gap-1.5 overflow-hidden">
+        {shown.map(({ item, n }) => (
+          <span key={item} className="flex items-center gap-0.5">
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-[#FFF6EA]/15 text-base"><GiftIcon gift={giftById(item)} /></span>
+            {n > 1 && <span className="text-[11px] font-semibold">×{n}</span>}
           </span>
         ))}
       </div>
-      {gifts.length > shown.length && <span className="text-xs">+{gifts.length - shown.length}</span>}
+      {kinds.length > shown.length && <span className="text-xs">+{kinds.length - shown.length}</span>}
     </div>
   )
 }

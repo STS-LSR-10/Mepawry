@@ -220,7 +220,7 @@ export function ShrineClientSection({ pet: initialPet, candlesToday: initialToda
         </>
       )}
       <VipUpgrade pet={pet} isOwner={isOwner} onChange={setPet} />
-      <GiftShelf gifts={gifts} petName={pet.name} />
+      <GiftShelf gifts={gifts} counts={giftCounts} petName={pet.name} />
 
       {/* Floating Action Toolbar */}
       <div className={`fixed bottom-6 z-20 flex flex-col gap-2 ${barOpen ? 'left-1/2 w-full max-w-lg -translate-x-1/2 items-center px-4' : 'right-4 items-end'}`}>
